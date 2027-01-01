@@ -3,6 +3,7 @@ import type { FeedbackAnchor } from '@/api/types'
 export type Section =
   | { type: 'overview' }
   | { type: 'architecture' }
+  | { type: 'impact' }
   | { type: 'diagram'; diagramId: string }
 
 /** The section on which a point can be seen. */

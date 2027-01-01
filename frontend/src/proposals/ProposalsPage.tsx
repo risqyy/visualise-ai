@@ -18,6 +18,7 @@ import { CanvasViewBoundary } from '@/views/CanvasViewBoundary'
 
 import { ClassDiagramCanvas } from './ClassDiagramCanvas'
 import { FeedbackPane, type Drafts } from './FeedbackPane'
+import { ProposalImpact } from './ProposalImpact'
 import { ProposalNav } from './ProposalNav'
 import { ProposalOverview } from './ProposalOverview'
 import { ProposalsHeader } from './ProposalsHeader'
@@ -116,7 +117,7 @@ function ProposalWorkspace({
   const diagram = search.section === 'diagram' ? diagrams.find((one) => one.diagramId === search.diagram) : undefined
   const section: Section = diagram
     ? { type: 'diagram', diagramId: diagram.diagramId }
-    : { type: search.section === 'architecture' ? 'architecture' : 'overview' }
+    : { type: search.section === 'architecture' || search.section === 'impact' ? search.section : 'overview' }
   const anchor = picked ?? defaultAnchor(section)
 
   const threads = feedback.data?.threads
@@ -216,7 +217,7 @@ function ProposalWorkspace({
                   onSelect={pick}
                 />
               )}
-              {section.type === 'architecture' && (
+              {(section.type === 'architecture' || section.type === 'impact') && (
                 <AsyncState
                   isPending={architecture.isPending}
                   isError={architecture.isError && model === undefined}
@@ -226,7 +227,16 @@ function ProposalWorkspace({
                   onRetry={() => void architecture.refetch()}
                   className="m-4"
                 >
-                  {model && (
+                  {model && proposal.data && section.type === 'impact' && (
+                    <ProposalImpact
+                      model={model}
+                      proposal={proposal.data.proposal}
+                      selected={anchor}
+                      commentCounts={commentCounts}
+                      onSelect={pick}
+                    />
+                  )}
+                  {model && section.type === 'architecture' && (
                     <ProposedArchitecture projectId={projectId} proposalId={proposalId} model={model} whole={wholeArchitecture} anchor={anchor} onSelect={setPicked} />
                   )}
                 </AsyncState>

@@ -43,6 +43,8 @@ test('33 · a proposal is discussed point by point with the agent while the mode
       await mcp.call('visualise_context_open', { ...writeIdentity(projectId, run, root), role: 'orchestrator', displayName: root, assignedTask: 'Propose a change' })
       await mcp.call('visualise_model_mutate', { ...writeIdentity(projectId, run, root), expectedModelRevision: 0, operations: [
         { op: 'component.add', component: { componentId: 'orders', name: 'Orders', kind: 'service', parentComponentId: null } },
+        { op: 'component.add', component: { componentId: 'web', name: 'Web Shop', kind: 'ui', parentComponentId: null } },
+        { op: 'relationship.add', relationship: { relationshipId: 'web-orders', sourceComponentId: 'web', targetComponentId: 'orders', kind: 'http' } },
       ] })
     }
     const before = await architecture()
@@ -82,9 +84,14 @@ test('33 · a proposal is discussed point by point with the agent while the mode
 
     await page.getByRole('button', { name: 'Architektur', exact: true }).click()
     // The count covers the applied model only; the proposed component is drawn over it.
-    await expect(page.getByTestId('architecture-canvas')).toHaveAttribute('data-node-count', '1')
+    await expect(page.getByTestId('architecture-canvas')).toHaveAttribute('data-node-count', '2')
     await expect(page.getByTestId('architecture-canvas')).toContainText('Order Archive')
     expect(await architecture()).toEqual(before)
+
+    // Orders uses the new archive, and the web shop uses orders.
+    await page.getByRole('button', { name: 'Auswirkungen', exact: true }).click()
+    await expect(page.getByTestId('impact-step')).toHaveCount(2)
+    await expect(page.getByTestId('impact-step').nth(1)).toContainText('Web Shop')
 
     await page.getByRole('combobox', { name: 'Projekt wechseln' }).selectOption(other)
     await expect(page.getByText('Noch keine Vorschläge')).toBeVisible()

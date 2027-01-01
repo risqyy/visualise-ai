@@ -65,6 +65,23 @@
     "projects": "Projekte",
     "title": "Vorschläge"
   },
+  "impact": {
+    "affected_one": "{{count}} weitere Komponente kann betroffen sein",
+    "affected_other": "{{count}} weitere Komponenten können betroffen sein",
+    "basis": "Berechnet aus den gemeldeten Beziehungen: Wer etwas Geändertes benutzt, kann betroffen sein.",
+    "cause": {
+      "add": "wird neu angelegt",
+      "modify": "wird geändert",
+      "remove": "entfällt",
+      "relationship": "Beziehung ändert sich",
+      "classes": "Klassen ändern sich"
+    },
+    "change": "Änderung",
+    "noChange": "Dieser Vorschlag nennt keine geänderte Komponente",
+    "none": "Keine andere Komponente benutzt das Geänderte",
+    "step": "Stufe {{step}}",
+    "uses": "benutzt"
+  },
   "nav": {
     "label": "Vorschläge und ihre Teile",
     "loadMore": "Weitere laden",
@@ -113,6 +130,7 @@
   "revision": "Revision {{revision}}",
   "section": {
     "architecture": "Architektur",
+    "impact": "Auswirkungen",
     "label": "Inhalt des Vorschlags",
     "overview": "Übersicht"
   },

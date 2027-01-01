@@ -52,7 +52,7 @@ export const proposalsSearchSchema = z.object({
   /** Opaque proposal ID; omitted means the first one in the list. */
   proposal: relationshipIdSchema.optional().catch(undefined),
   /** Which part is shown; omitted means the overview. */
-  section: z.enum(['architecture', 'diagram']).optional().catch(undefined),
+  section: z.enum(['architecture', 'impact', 'diagram']).optional().catch(undefined),
   /** Opaque diagram ID, read together with `section=diagram`. */
   diagram: relationshipIdSchema.optional().catch(undefined),
 })

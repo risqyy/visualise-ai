@@ -65,6 +65,23 @@
     "projects": "Projects",
     "title": "Proposals"
   },
+  "impact": {
+    "affected_one": "{{count}} more component may be affected",
+    "affected_other": "{{count}} more components may be affected",
+    "basis": "Calculated from reported relationships: whatever uses something that changes may be affected.",
+    "cause": {
+      "add": "is added",
+      "modify": "is changed",
+      "remove": "is removed",
+      "relationship": "relationship changes",
+      "classes": "classes change"
+    },
+    "change": "Change",
+    "noChange": "This proposal names no changed component",
+    "none": "No other component uses what changes",
+    "step": "Step {{step}}",
+    "uses": "uses"
+  },
   "nav": {
     "label": "Proposals and their parts",
     "loadMore": "Load more",
@@ -113,6 +130,7 @@
   "revision": "Revision {{revision}}",
   "section": {
     "architecture": "Architecture",
+    "impact": "Impact",
     "label": "Proposal content",
     "overview": "Overview"
   },

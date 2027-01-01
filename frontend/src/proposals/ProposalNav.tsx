@@ -1,4 +1,4 @@
-import { FileText, Network, Shapes, type LucideIcon } from 'lucide-react'
+import { FileText, Network, Route, Shapes, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { ClassDiagram, FeedbackThread, ProposalSummary } from '@/api/types'
@@ -80,6 +80,14 @@ export function ProposalNav({
                       current={section.type === 'architecture'}
                       count={openIn({ type: 'architecture' })}
                       onClick={() => onSelect(item.proposalId, { type: 'architecture' })}
+                    />
+                    <SectionItem
+                      icon={Route}
+                      label={t('section.impact')}
+                      current={section.type === 'impact'}
+                      // Comments on components are counted where they are drawn.
+                      count={0}
+                      onClick={() => onSelect(item.proposalId, { type: 'impact' })}
                     />
                     {diagrams.map((diagram) => {
                       const own: Section = { type: 'diagram', diagramId: diagram.diagramId }

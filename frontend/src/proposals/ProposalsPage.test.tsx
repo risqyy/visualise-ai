@@ -2,8 +2,8 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 
-import type { FeedbackThread, ProposalFeedback, ThreadCreateRequest } from '@/api/types'
-import { PROJECT_ID, createFakeFetch } from '@/test/fixtures'
+import type { ArchitectureResponse, FeedbackThread, ProposalFeedback, ProposalResponse, ThreadCreateRequest } from '@/api/types'
+import { PROJECT_ID, architectureResponse, component, createFakeFetch } from '@/test/fixtures'
 import { renderApp } from '@/test/renderApp'
 import { useUiStore } from '@/state/uiStore'
 
@@ -21,7 +21,17 @@ interface Write {
 }
 
 /** The read fixtures plus a feedback store that records what was sent. */
-function server({ feedback = feedbackOf(), refuse }: { feedback?: ProposalFeedback; refuse?: () => Response | null } = {}) {
+function server({
+  feedback = feedbackOf(),
+  refuse,
+  proposal = proposalResponse,
+  architecture,
+}: {
+  feedback?: ProposalFeedback
+  refuse?: () => Response | null
+  proposal?: ProposalResponse
+  architecture?: Pick<ArchitectureResponse, 'components' | 'relationships'>
+} = {}) {
   const writes: Write[] = []
   let current = feedback
   const reads = createFakeFetch({
@@ -41,7 +51,10 @@ function server({ feedback = feedbackOf(), refuse }: { feedback?: ProposalFeedba
         },
       ],
     },
-    [`${BASE}/proposal`]: proposalResponse,
+    [`${BASE}/proposal`]: proposal,
+    ...(architecture && {
+      [`${BASE}/architecture`]: { projectId: PROJECT_ID, modelRevision: 3, projectPosition: 42, activeChanges: [], ...architecture },
+    }),
     [`${BASE}/proposal-feedback`]: () => Response.json(current),
   })
   const fetchImpl = (async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -108,6 +121,32 @@ describe('proposals page', () => {
       },
     ])
     expect(await screen.findByRole('button', { name: /^\+ price.*1 offener Kommentar$/ }, LAYOUT_TIMEOUT)).toBeInTheDocument()
+  })
+
+  it('shows the chain to an affected component and takes a comment on it', async () => {
+    const user = userEvent.setup()
+    const api = server({
+      architecture: {
+        components: [component({ componentId: 'db', name: 'Database' }), component({ componentId: 'api', name: 'API' })],
+        relationships: [{ ...architectureResponse.relationships[0]!, relationshipId: 'r', sourceComponentId: 'api', targetComponentId: 'db', kind: 'data', label: 'SQL' }],
+      },
+      proposal: {
+        ...proposalResponse,
+        proposal: {
+          ...proposalResponse.proposal,
+          operations: [{ op: 'component.update', componentId: 'db', set: { name: 'Store' } }],
+          annotations: [{ target: { type: 'component', id: 'api' }, note: 'Needs a new driver.' }],
+        },
+      },
+    })
+    renderApp(`/projects/${PROJECT_ID}/proposals?proposal=${encodeURIComponent(PROPOSAL_ID)}&section=impact`, api)
+    const steps = await screen.findAllByTestId('impact-step')
+    expect(within(steps[0]!).getByText('wird geändert')).toBeInTheDocument()
+    const affected = within(steps[1]!).getByRole('button', { name: /API.*benutzt Database.*SQL.*Needs a new driver/ })
+    await user.click(affected)
+    expect(affected).toHaveAttribute('aria-pressed', 'true')
+    expect(within(steps[0]!).getByRole('button')).toHaveAttribute('data-in-chain', 'true')
+    expect(screen.getByTestId('comment-target')).toHaveTextContent('API')
   })
 
   it('offers classes, members and relations as separate comment targets', async () => {

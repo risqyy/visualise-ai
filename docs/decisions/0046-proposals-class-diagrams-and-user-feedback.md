@@ -27,6 +27,13 @@ and an optional `add`/`modify`/`remove` mark. The applied model stays at
 component level: keeping every class current would require repository access,
 which this product does not have.
 
+**The impact chain is calculated, not reported.** The page follows the reported
+relationships from everything a proposal changes to whatever uses it, then to the
+users of those, step by step. Using a container counts as using its content; each
+component appears once, at its shortest distance. The agent adds its reasoning as
+a note on the affected component. The chain shows what *may* be affected: it is
+only as complete as the reported model.
+
 **Users answer at any point.** A comment thread is anchored to the proposal, a
 component, a relationship, a diagram, a class, a member or a class relation. A
 review closes the round with a decision. The agent reads both through

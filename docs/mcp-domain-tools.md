@@ -64,6 +64,10 @@ A proposal shows a change without applying it. `modelRevision` stays the same.
    and keep it across revisions. Comments are attached to these IDs. Mark what
    changes with `change: "add" | "modify" | "remove"`; `previous` holds the old
    signature.
+   The cockpit derives an **impact chain** from the relationships in the model:
+   whatever uses a changed component, directly or through others. Explain the
+   effect with an entry in `annotations` on the affected component; it is shown
+   in the chain. Set `componentId` on classes so that class changes count too.
 3. Call `visualise_proposal_feedback_read` with `afterReview` set to the last review
    number you have seen (0 at first) and `waitSeconds` up to 30. It returns early
    when the user decides. Repeat it while you wait.
