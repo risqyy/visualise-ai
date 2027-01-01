@@ -40,6 +40,12 @@ var definitions = []definition{
 	{"visualise_view_get", "Read one saved view definition and its revision, with missing references and relationships now outside its explicit boundary. No model elements are copied.", true},
 	{"visualise_view_put", "Create (expectedViewRevision zero) or replace a complete native architecture view at exact model and view revisions. Selected edges require explicitly selected endpoints; ancestors add structure only. Retry uncertain writes with the identical input and clientEventId.", false},
 	{"visualise_view_remove", "Remove a saved view at expectedViewRevision, retaining its ID forever. Shared model, work and history remain unchanged. Retry uncertain writes with the identical input and clientEventId.", false},
+	{"visualise_proposals_list", "List proposed changes of one project with title, size, author, reviewStatus and open comment count. Proposals belong to one project and live beside the applied model. Pages bind projectPosition; restart after stale_cursor.", true},
+	{"visualise_proposal_get", "Read one complete proposal and its conflicts: the parts that no longer fit the current model. An empty conflicts array means it still fits. Nothing is applied.", true},
+	{"visualise_proposal_put", "Show a proposed change in the cockpit WITHOUT touching the applied architecture. Create (expectedProposalRevision zero) or replace a complete proposal at exact model and proposal revisions. operations use the same typed add/update/remove vocabulary as visualise_model_mutate and are validated but never executed; diagrams carry complete UML class diagrams (classes, interfaces, attributes, method signatures, relations) with a change mark per part; annotations attach notes for general changes that alter no structure. At least one of the three is required. Keep diagramId, classId, memberId and relationId stable across revisions: user comments are anchored to them. A new revision returns reviewStatus to pending. modelRevision does not advance and no IDs are reserved. After saving, call visualise_proposal_feedback_read with waitSeconds to get the user's review. To carry an accepted proposal out, send its operations through visualise_model_mutate yourself. Retry uncertain writes with the identical input and clientEventId.", false},
+	{"visualise_proposal_remove", "Remove a proposal at expectedProposalRevision, retaining its ID forever. The applied model never contained it and stays unchanged. Retry uncertain writes with the identical input and clientEventId.", false},
+	{"visualise_proposal_feedback_read", "Read what the user said about one proposal: comment threads anchored to exact points (component, relationship, diagram, class, member, relation) and the latest review decision. Returns open threads unless status is all. Pass afterReview (the last review number you handled, zero at first) with waitSeconds up to 30 to wait for a new decision; call again while none arrived. changes_requested means: answer every open thread, then save a revised proposal.", true},
+	{"visualise_proposal_feedback_reply", "Answer one comment thread as a known agent. addressed true hands the thread back to the user after you revised or justified the point; false keeps it open, for example for a counter-question. Only the user resolves threads. Retry with the identical messageId and input.", false},
 	{"visualise_discover", "Discover the available native architecture workflow and limits. Open a context explicitly, read IDs and modelRevision, then mutate with a fresh clientEventId. Connections do not start or finish work; views and rendering are advertised only when implemented.", true},
 	{"visualise_projects_list", "List known project IDs in lexical order. Use limit (default 50, maximum 200) and nextCursor; restart on stale_cursor when catalogue membership changes.", true},
 	{"visualise_model_read", "Read a consistent page of stable native component and relationship IDs with modelRevision and projectPosition. Read all nextCursor pages at one model revision; restart on stale_cursor. Use the revision for atomic mutation CAS.", true},
@@ -115,7 +121,7 @@ func Names() []string {
 func (s *Service) Register(server *mcp.Server) error {
 	for _, def := range s.availableDefinitions() {
 		spec := s.specs[def.Name]
-		closed, destructive := false, def.Name == "visualise_model_mutate" || def.Name == "visualise_view_remove"
+		closed, destructive := false, def.Name == "visualise_model_mutate" || def.Name == "visualise_view_remove" || def.Name == "visualise_proposal_remove"
 		// Both existing structured success and error payloads are real wire outputs.
 		// Some official SDK clients validate structuredContent even when isError is
 		// true. Advertise both; s.outputs still validates successful results strictly.
@@ -213,6 +219,7 @@ type field struct {
 }
 type failure struct {
 	CurrentViewRevision     *int64  `json:"currentViewRevision,omitempty"`
+	CurrentProposalRevision *int64  `json:"currentProposalRevision,omitempty"`
 	Code                    string  `json:"code"`
 	Message                 string  `json:"message"`
 	Fields                  []field `json:"fields"`
@@ -236,6 +243,7 @@ func errorResult(err error) *mcp.CallToolResult {
 		data.Message = d.Detail
 		data.CurrentModelRevision = d.CurrentModelRevision
 		data.CurrentViewRevision = d.CurrentViewRevision
+		data.CurrentProposalRevision = d.CurrentProposalRevision
 		data.Fields = append(data.Fields, field{mcpPointer(d.Field), d.Detail})
 	case errors.As(err, &life):
 		data.Code = life.Code

@@ -113,8 +113,8 @@ describe('project-scoped live sessions', () => {
     })
     expect(ledger(B).history.map((entry) => entry.position)).toEqual([101, 102, 103])
     expect(invalidate.mock.calls.map(([arg]) => arg?.queryKey)).toEqual([
-      queryKeys.architecture(B), queryKeys.component(B, component().componentId), queryKeys.views(B),
-      queryKeys.architecture(B), queryKeys.component(B, component().componentId), queryKeys.views(B),
+      queryKeys.architecture(B), queryKeys.component(B, component().componentId), queryKeys.views(B), queryKeys.proposals(B),
+      queryKeys.architecture(B), queryKeys.component(B, component().componentId), queryKeys.views(B), queryKeys.proposals(B),
     ])
     expect(useLiveConnectionStore.getState()).toMatchObject({ state: 'live', lastEventPosition: 103, appliedEventCount: 3 })
     expect(useUiStore.getState()).toMatchObject({ camera, selectedComponentId: 'selected-component' })

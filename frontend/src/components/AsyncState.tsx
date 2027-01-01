@@ -131,7 +131,7 @@ export function EmptyState({ title, description, className, children }: EmptySta
   return (
     <div
       className={cn(
-        'border-border/70 text-muted-foreground rounded-md border border-dashed px-3 py-4 text-sm',
+        'border-border text-muted-foreground rounded-md border border-dashed px-3 py-4 text-sm',
         className,
       )}
     >

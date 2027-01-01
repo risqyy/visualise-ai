@@ -20,7 +20,7 @@
         },
         "tools": {
           "type": "array",
-          "maxItems": 14,
+          "maxItems": 20,
           "uniqueItems": true,
           "items": {
             "type": "string",
@@ -1496,6 +1496,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -1519,6 +1520,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -1910,6 +1923,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -1933,6 +1947,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -2163,6 +2189,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -2186,6 +2213,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -2874,6 +2913,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -2897,6 +2937,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -3614,6 +3666,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -3637,6 +3690,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -3845,6 +3910,7 @@
         "receivedAt",
         "duplicate",
         "viewRevision",
+        "proposalRevision",
         "runId",
         "agentId",
         "affected"
@@ -3868,6 +3934,18 @@
           "type": "boolean"
         },
         "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
           "oneOf": [
             {
               "type": "integer",
@@ -3935,6 +4013,3794 @@
       }
     },
     "eventType": "view.removed"
+  },
+  "visualise_proposals_list": {
+    "input": {
+      "type": "object",
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "contractVersion",
+            "projectId"
+          ],
+          "properties": {
+            "contractVersion": {
+              "type": "string",
+              "const": "2.0.0"
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "items",
+        "nextCursor"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "nextCursor": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "allOf": [
+              {
+                "description": "Revision, origin and the model revision the proposal was last validated against.",
+                "type": "object",
+                "required": [
+                  "proposalRevision",
+                  "baseModelRevision",
+                  "runId",
+                  "agentId",
+                  "reportedAt",
+                  "reviewStatus",
+                  "openThreadCount"
+                ],
+                "properties": {
+                  "reviewStatus": {
+                    "description": "The user's decision on the current proposal revision; pending until one exists.",
+                    "enum": [
+                      "pending",
+                      "changes_requested",
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "openThreadCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "proposalRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "baseModelRevision": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  "runId": {
+                    "type": "string",
+                    "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                    "examples": [
+                      "run-2026-08-04-0001"
+                    ]
+                  },
+                  "agentId": {
+                    "type": "string",
+                    "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                    "examples": [
+                      "subagent-openapi-contract"
+                    ]
+                  },
+                  "reportedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            ],
+            "type": "object",
+            "required": [
+              "proposalId",
+              "title",
+              "operationCount",
+              "annotationCount",
+              "diagramCount"
+            ],
+            "unevaluatedProperties": false,
+            "properties": {
+              "proposalId": {
+                "type": "string",
+                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                "minLength": 1,
+                "maxLength": 128,
+                "examples": [
+                  "plan-2026-08-04-0001"
+                ]
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "operationCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "annotationCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "diagramCount": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventType": null
+  },
+  "visualise_proposal_get": {
+    "input": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "contractVersion",
+            "projectId"
+          ],
+          "properties": {
+            "contractVersion": {
+              "type": "string",
+              "const": "2.0.0"
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposalId"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        },
+        {
+          "description": "Revision, origin and the model revision the proposal was last validated against.",
+          "type": "object",
+          "required": [
+            "proposalRevision",
+            "baseModelRevision",
+            "runId",
+            "agentId",
+            "reportedAt",
+            "reviewStatus",
+            "openThreadCount"
+          ],
+          "properties": {
+            "reviewStatus": {
+              "description": "The user's decision on the current proposal revision; pending until one exists.",
+              "enum": [
+                "pending",
+                "changes_requested",
+                "accepted",
+                "rejected"
+              ]
+            },
+            "openThreadCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "proposalRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "baseModelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "runId": {
+              "type": "string",
+              "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "run-2026-08-04-0001"
+              ]
+            },
+            "agentId": {
+              "type": "string",
+              "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "subagent-openapi-contract"
+              ]
+            },
+            "reportedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposal",
+        "conflicts"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposal": {
+          "description": "A complete change proposal, stored beside the applied model and never applied by the server. Operations use the exact mutation vocabulary, diagrams carry full class designs, and annotations describe general changes that leave the structure alone. At least one of the three must be present.",
+          "type": "object",
+          "required": [
+            "proposalId",
+            "title",
+            "summary",
+            "operations",
+            "annotations",
+            "diagrams"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "proposalId": {
+              "type": "string",
+              "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+              "minLength": 1,
+              "maxLength": 128,
+              "examples": [
+                "plan-2026-08-04-0001"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "summary": {
+              "description": "Rationale in Markdown.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            },
+            "operations": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "component"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.add"
+                      },
+                      "component": {
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "description": "One node of the application architecture. Components form a tree through\n`parentComponentId`; the root of a tree has `parentComponentId: null`. Arbitrary\nnesting depth is allowed, for example system -> service -> module -> module.\n",
+                            "properties": {
+                              "componentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Human-readable display name shown on the architecture canvas.",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "kind": {
+                                "type": "string",
+                                "description": "Structural role of the component. `topic` models a single message topic as its own\nnode so that topic-level relationships stay visible.\n",
+                                "enum": [
+                                  "system",
+                                  "service",
+                                  "module",
+                                  "datastore",
+                                  "queue",
+                                  "topic",
+                                  "ui",
+                                  "external",
+                                  "library"
+                                ]
+                              },
+                              "parentComponentId": {
+                                "description": "Parent node in the component hierarchy, or `null` for a root component. The value\nmust reference a `componentId` contained in the same architecture model.\n",
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                    "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                    "examples": [
+                                      "shop-platform.orders.domain"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Short explanation of the component's responsibility."
+                              },
+                              "technology": {
+                                "type": "object",
+                                "description": "Technology metadata of a component. Every field is optional; agents report what they\nknow and omit the rest.\n",
+                                "properties": {
+                                  "language": {
+                                    "type": "string",
+                                    "description": "Primary implementation language, for example `Go` or `TypeScript`."
+                                  },
+                                  "framework": {
+                                    "type": "string",
+                                    "description": "Dominant framework or library, for example `React` or `chi`."
+                                  },
+                                  "runtime": {
+                                    "type": "string",
+                                    "description": "Execution runtime, for example `Node.js`, `JVM` or `PostgreSQL`."
+                                  },
+                                  "version": {
+                                    "type": "string",
+                                    "description": "Version of the language, framework or runtime, as reported."
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "tags": {
+                                "type": "array",
+                                "description": "Free-form labels for filtering and grouping on the canvas.",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              }
+                            },
+                            "required": [
+                              "componentId",
+                              "name",
+                              "kind",
+                              "parentComponentId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "tags": {
+                            "type": "array",
+                            "maxItems": 100
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "componentId",
+                      "set"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.update"
+                      },
+                      "componentId": {
+                        "type": "string",
+                        "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                        "examples": [
+                          "shop-platform.orders.domain"
+                        ]
+                      },
+                      "set": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "Human-readable display name shown on the architecture canvas.",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "Structural role of the component. `topic` models a single message topic as its own\nnode so that topic-level relationships stay visible.\n",
+                            "enum": [
+                              "system",
+                              "service",
+                              "module",
+                              "datastore",
+                              "queue",
+                              "topic",
+                              "ui",
+                              "external",
+                              "library"
+                            ]
+                          },
+                          "parentComponentId": {
+                            "oneOf": [
+                              {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "technology": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "description": "Technology metadata of a component. Every field is optional; agents report what they\nknow and omit the rest.\n",
+                                "properties": {
+                                  "language": {
+                                    "type": "string",
+                                    "description": "Primary implementation language, for example `Go` or `TypeScript`."
+                                  },
+                                  "framework": {
+                                    "type": "string",
+                                    "description": "Dominant framework or library, for example `React` or `chi`."
+                                  },
+                                  "runtime": {
+                                    "type": "string",
+                                    "description": "Execution runtime, for example `Node.js`, `JVM` or `PostgreSQL`."
+                                  },
+                                  "version": {
+                                    "type": "string",
+                                    "description": "Version of the language, framework or runtime, as reported."
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "tags": {
+                            "oneOf": [
+                              {
+                                "allOf": [
+                                  {
+                                    "type": "array",
+                                    "description": "Free-form labels for filtering and grouping on the canvas.",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    }
+                                  }
+                                ],
+                                "maxItems": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "componentId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.remove"
+                      },
+                      "componentId": {
+                        "type": "string",
+                        "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                        "examples": [
+                          "shop-platform.orders.domain"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationship"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.add"
+                      },
+                      "relationship": {
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "description": "A typed, directed edge between two components.\n\nMessage topics are never aggregated server-side: **every NATS topic is its own\nrelationship** with its own `relationshipId`, `kind: nats_topic` and the topic name in\n`channel`. Two producers publishing to two topics therefore yield two relationships,\nnot one merged \"messaging\" edge.\n",
+                            "properties": {
+                              "relationshipId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "sourceComponentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "targetComponentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "kind": {
+                                "type": "string",
+                                "description": "Interaction type of the edge. `nats_topic` denotes exactly one topic, named in\n`channel`.\n",
+                                "enum": [
+                                  "http",
+                                  "grpc",
+                                  "data",
+                                  "async",
+                                  "nats_topic",
+                                  "dependency"
+                                ]
+                              },
+                              "label": {
+                                "type": "string",
+                                "description": "Short human-readable edge label for the canvas."
+                              },
+                              "protocol": {
+                                "type": "string",
+                                "description": "Concrete protocol, for example `HTTPS`, `gRPC/HTTP2` or `postgresql`."
+                              },
+                              "operation": {
+                                "type": "string",
+                                "description": "Concrete operation carried by the edge, for example `GET /orders` or\n`orders.v1.OrderService/PlaceOrder`.\n"
+                              },
+                              "channel": {
+                                "type": "string",
+                                "description": "Channel name for message-based edges. For `kind: nats_topic` this is the NATS\ntopic name and identifies the relationship semantically.\n"
+                              }
+                            },
+                            "required": [
+                              "relationshipId",
+                              "sourceComponentId",
+                              "targetComponentId",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "protocol": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "operation": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "channel": {
+                            "type": "string",
+                            "maxLength": 16000
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationshipId",
+                      "set"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.update"
+                      },
+                      "relationshipId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "set": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "sourceComponentId": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          },
+                          "targetComponentId": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "Interaction type of the edge. `nats_topic` denotes exactly one topic, named in\n`channel`.\n",
+                            "enum": [
+                              "http",
+                              "grpc",
+                              "data",
+                              "async",
+                              "nats_topic",
+                              "dependency"
+                            ]
+                          },
+                          "label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "protocol": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "operation": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "channel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationshipId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.remove"
+                      },
+                      "relationshipId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "annotations": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "description": "A reported note on one applied or proposed element. It changes nothing by itself.",
+                "type": "object",
+                "required": [
+                  "target",
+                  "note"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "component"
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "relationship"
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "examples": [
+                              "plan-2026-08-04-0001"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            },
+            "diagrams": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "description": "One complete UML class diagram. IDs are unique within the diagram.",
+                "type": "object",
+                "required": [
+                  "diagramId",
+                  "title",
+                  "kind",
+                  "classes",
+                  "relations"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "diagramId": {
+                    "type": "string",
+                    "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "examples": [
+                      "plan-2026-08-04-0001"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "kind": {
+                    "const": "class"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "classId",
+                        "name",
+                        "kind",
+                        "attributes",
+                        "methods"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "classId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "kind": {
+                          "enum": [
+                            "class",
+                            "abstract_class",
+                            "interface",
+                            "enum",
+                            "record"
+                          ]
+                        },
+                        "stereotype": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "package": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "componentId": {
+                          "description": "Applied or proposed component this class belongs to.",
+                          "allOf": [
+                            {
+                              "type": "string",
+                              "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                              "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                              "examples": [
+                                "shop-platform.orders.domain"
+                              ]
+                            }
+                          ]
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "change": {
+                          "description": "How the proposal treats this part. Omitted means unchanged context.",
+                          "enum": [
+                            "add",
+                            "modify",
+                            "remove",
+                            "unchanged"
+                          ]
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "maxItems": 60,
+                          "items": {
+                            "description": "One attribute, constant or enum literal. memberId stays stable across revisions.",
+                            "type": "object",
+                            "required": [
+                              "memberId",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "memberId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "type": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "public",
+                                  "protected",
+                                  "private",
+                                  "package"
+                                ]
+                              },
+                              "static": {
+                                "type": "boolean"
+                              },
+                              "default": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4000
+                              },
+                              "change": {
+                                "description": "How the proposal treats this part. Omitted means unchanged context.",
+                                "enum": [
+                                  "add",
+                                  "modify",
+                                  "remove",
+                                  "unchanged"
+                                ]
+                              },
+                              "previous": {
+                                "description": "The signature before a modification.",
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "methods": {
+                          "type": "array",
+                          "maxItems": 60,
+                          "items": {
+                            "description": "One operation with its full signature. memberId stays stable across revisions.",
+                            "type": "object",
+                            "required": [
+                              "memberId",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "memberId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "parameters": {
+                                "type": "array",
+                                "maxItems": 30,
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    }
+                                  }
+                                }
+                              },
+                              "returns": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "public",
+                                  "protected",
+                                  "private",
+                                  "package"
+                                ]
+                              },
+                              "static": {
+                                "type": "boolean"
+                              },
+                              "abstract": {
+                                "type": "boolean"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4000
+                              },
+                              "change": {
+                                "description": "How the proposal treats this part. Omitted means unchanged context.",
+                                "enum": [
+                                  "add",
+                                  "modify",
+                                  "remove",
+                                  "unchanged"
+                                ]
+                              },
+                              "previous": {
+                                "description": "The signature before a modification.",
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "relations": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "description": "sourceClassId is the subclass, implementer, whole, or dependent end; targetClassId is the superclass, interface, part, or dependency.",
+                      "type": "object",
+                      "required": [
+                        "relationId",
+                        "sourceClassId",
+                        "targetClassId",
+                        "kind"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "relationId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "sourceClassId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "targetClassId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "kind": {
+                          "enum": [
+                            "inheritance",
+                            "realization",
+                            "composition",
+                            "aggregation",
+                            "association",
+                            "dependency"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "sourceMultiplicity": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "targetMultiplicity": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "change": {
+                          "description": "How the proposal treats this part. Omitted means unchanged context.",
+                          "enum": [
+                            "add",
+                            "modify",
+                            "remove",
+                            "unchanged"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "operations": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "annotations": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "diagrams": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        },
+        "conflicts": {
+          "description": "Parts of the proposal that no longer fit the current model. Pointers are relative to the proposal, for example /operations/2. Empty means the proposal still fits.",
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "pointer",
+              "code",
+              "message"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "pointer": {
+                "type": "string",
+                "pattern": "^/(operations|annotations|diagrams)(/[A-Za-z0-9]+)*$"
+              },
+              "code": {
+                "enum": [
+                  "invalid_input",
+                  "element_exists",
+                  "element_not_found",
+                  "reference_invalid"
+                ]
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventType": null
+  },
+  "visualise_proposal_put": {
+    "input": {
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "contractVersion",
+                "projectId"
+              ],
+              "properties": {
+                "contractVersion": {
+                  "type": "string",
+                  "const": "2.0.0"
+                },
+                "projectId": {
+                  "type": "string",
+                  "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                  "examples": [
+                    "visualise-ai"
+                  ]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "required": [
+            "clientEventId",
+            "runId",
+            "agentId",
+            "parentAgentId",
+            "occurredAt"
+          ],
+          "properties": {
+            "clientEventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "runId": {
+              "type": "string",
+              "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "run-2026-08-04-0001"
+              ]
+            },
+            "agentId": {
+              "type": "string",
+              "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "subagent-openapi-contract"
+              ]
+            },
+            "parentAgentId": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                  "examples": [
+                    "subagent-openapi-contract"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "expectedModelRevision",
+        "expectedProposalRevision",
+        "proposal"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "expectedModelRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expectedProposalRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "proposal": {
+          "description": "A complete change proposal, stored beside the applied model and never applied by the server. Operations use the exact mutation vocabulary, diagrams carry full class designs, and annotations describe general changes that leave the structure alone. At least one of the three must be present.",
+          "type": "object",
+          "required": [
+            "proposalId",
+            "title",
+            "summary",
+            "operations",
+            "annotations",
+            "diagrams"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "proposalId": {
+              "type": "string",
+              "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+              "minLength": 1,
+              "maxLength": 128,
+              "examples": [
+                "plan-2026-08-04-0001"
+              ]
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "summary": {
+              "description": "Rationale in Markdown.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 16000
+            },
+            "operations": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "component"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.add"
+                      },
+                      "component": {
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "description": "One node of the application architecture. Components form a tree through\n`parentComponentId`; the root of a tree has `parentComponentId: null`. Arbitrary\nnesting depth is allowed, for example system -> service -> module -> module.\n",
+                            "properties": {
+                              "componentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "description": "Human-readable display name shown on the architecture canvas.",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "kind": {
+                                "type": "string",
+                                "description": "Structural role of the component. `topic` models a single message topic as its own\nnode so that topic-level relationships stay visible.\n",
+                                "enum": [
+                                  "system",
+                                  "service",
+                                  "module",
+                                  "datastore",
+                                  "queue",
+                                  "topic",
+                                  "ui",
+                                  "external",
+                                  "library"
+                                ]
+                              },
+                              "parentComponentId": {
+                                "description": "Parent node in the component hierarchy, or `null` for a root component. The value\nmust reference a `componentId` contained in the same architecture model.\n",
+                                "oneOf": [
+                                  {
+                                    "type": "string",
+                                    "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                    "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                    "examples": [
+                                      "shop-platform.orders.domain"
+                                    ]
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "description": {
+                                "type": "string",
+                                "description": "Short explanation of the component's responsibility."
+                              },
+                              "technology": {
+                                "type": "object",
+                                "description": "Technology metadata of a component. Every field is optional; agents report what they\nknow and omit the rest.\n",
+                                "properties": {
+                                  "language": {
+                                    "type": "string",
+                                    "description": "Primary implementation language, for example `Go` or `TypeScript`."
+                                  },
+                                  "framework": {
+                                    "type": "string",
+                                    "description": "Dominant framework or library, for example `React` or `chi`."
+                                  },
+                                  "runtime": {
+                                    "type": "string",
+                                    "description": "Execution runtime, for example `Node.js`, `JVM` or `PostgreSQL`."
+                                  },
+                                  "version": {
+                                    "type": "string",
+                                    "description": "Version of the language, framework or runtime, as reported."
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              "tags": {
+                                "type": "array",
+                                "description": "Free-form labels for filtering and grouping on the canvas.",
+                                "items": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              }
+                            },
+                            "required": [
+                              "componentId",
+                              "name",
+                              "kind",
+                              "parentComponentId"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "type": "object",
+                        "properties": {
+                          "description": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "tags": {
+                            "type": "array",
+                            "maxItems": 100
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "componentId",
+                      "set"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.update"
+                      },
+                      "componentId": {
+                        "type": "string",
+                        "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                        "examples": [
+                          "shop-platform.orders.domain"
+                        ]
+                      },
+                      "set": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "name": {
+                            "type": "string",
+                            "description": "Human-readable display name shown on the architecture canvas.",
+                            "minLength": 1,
+                            "maxLength": 200
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "Structural role of the component. `topic` models a single message topic as its own\nnode so that topic-level relationships stay visible.\n",
+                            "enum": [
+                              "system",
+                              "service",
+                              "module",
+                              "datastore",
+                              "queue",
+                              "topic",
+                              "ui",
+                              "external",
+                              "library"
+                            ]
+                          },
+                          "parentComponentId": {
+                            "oneOf": [
+                              {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "description": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "technology": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "description": "Technology metadata of a component. Every field is optional; agents report what they\nknow and omit the rest.\n",
+                                "properties": {
+                                  "language": {
+                                    "type": "string",
+                                    "description": "Primary implementation language, for example `Go` or `TypeScript`."
+                                  },
+                                  "framework": {
+                                    "type": "string",
+                                    "description": "Dominant framework or library, for example `React` or `chi`."
+                                  },
+                                  "runtime": {
+                                    "type": "string",
+                                    "description": "Execution runtime, for example `Node.js`, `JVM` or `PostgreSQL`."
+                                  },
+                                  "version": {
+                                    "type": "string",
+                                    "description": "Version of the language, framework or runtime, as reported."
+                                  }
+                                },
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "tags": {
+                            "oneOf": [
+                              {
+                                "allOf": [
+                                  {
+                                    "type": "array",
+                                    "description": "Free-form labels for filtering and grouping on the canvas.",
+                                    "items": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 64
+                                    }
+                                  }
+                                ],
+                                "maxItems": 100
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "componentId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "component.remove"
+                      },
+                      "componentId": {
+                        "type": "string",
+                        "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                        "examples": [
+                          "shop-platform.orders.domain"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationship"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.add"
+                      },
+                      "relationship": {
+                        "allOf": [
+                          {
+                            "type": "object",
+                            "description": "A typed, directed edge between two components.\n\nMessage topics are never aggregated server-side: **every NATS topic is its own\nrelationship** with its own `relationshipId`, `kind: nats_topic` and the topic name in\n`channel`. Two producers publishing to two topics therefore yield two relationships,\nnot one merged \"messaging\" edge.\n",
+                            "properties": {
+                              "relationshipId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "sourceComponentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "targetComponentId": {
+                                "type": "string",
+                                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                                "examples": [
+                                  "shop-platform.orders.domain"
+                                ]
+                              },
+                              "kind": {
+                                "type": "string",
+                                "description": "Interaction type of the edge. `nats_topic` denotes exactly one topic, named in\n`channel`.\n",
+                                "enum": [
+                                  "http",
+                                  "grpc",
+                                  "data",
+                                  "async",
+                                  "nats_topic",
+                                  "dependency"
+                                ]
+                              },
+                              "label": {
+                                "type": "string",
+                                "description": "Short human-readable edge label for the canvas."
+                              },
+                              "protocol": {
+                                "type": "string",
+                                "description": "Concrete protocol, for example `HTTPS`, `gRPC/HTTP2` or `postgresql`."
+                              },
+                              "operation": {
+                                "type": "string",
+                                "description": "Concrete operation carried by the edge, for example `GET /orders` or\n`orders.v1.OrderService/PlaceOrder`.\n"
+                              },
+                              "channel": {
+                                "type": "string",
+                                "description": "Channel name for message-based edges. For `kind: nats_topic` this is the NATS\ntopic name and identifies the relationship semantically.\n"
+                              }
+                            },
+                            "required": [
+                              "relationshipId",
+                              "sourceComponentId",
+                              "targetComponentId",
+                              "kind"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ],
+                        "type": "object",
+                        "properties": {
+                          "label": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "protocol": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "operation": {
+                            "type": "string",
+                            "maxLength": 16000
+                          },
+                          "channel": {
+                            "type": "string",
+                            "maxLength": 16000
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationshipId",
+                      "set"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.update"
+                      },
+                      "relationshipId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "set": {
+                        "type": "object",
+                        "minProperties": 1,
+                        "additionalProperties": false,
+                        "properties": {
+                          "sourceComponentId": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          },
+                          "targetComponentId": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "description": "Interaction type of the edge. `nats_topic` denotes exactly one topic, named in\n`channel`.\n",
+                            "enum": [
+                              "http",
+                              "grpc",
+                              "data",
+                              "async",
+                              "nats_topic",
+                              "dependency"
+                            ]
+                          },
+                          "label": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "protocol": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "operation": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          },
+                          "channel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "maxLength": 16000
+                          }
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "op",
+                      "relationshipId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "op": {
+                        "const": "relationship.remove"
+                      },
+                      "relationshipId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "annotations": {
+              "type": "array",
+              "maxItems": 100,
+              "items": {
+                "description": "A reported note on one applied or proposed element. It changes nothing by itself.",
+                "type": "object",
+                "required": [
+                  "target",
+                  "note"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "target": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "component"
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                            "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                            "examples": [
+                              "shop-platform.orders.domain"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "type": {
+                            "const": "relationship"
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                            "minLength": 1,
+                            "maxLength": 128,
+                            "examples": [
+                              "plan-2026-08-04-0001"
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  }
+                }
+              }
+            },
+            "diagrams": {
+              "type": "array",
+              "maxItems": 20,
+              "items": {
+                "description": "One complete UML class diagram. IDs are unique within the diagram.",
+                "type": "object",
+                "required": [
+                  "diagramId",
+                  "title",
+                  "kind",
+                  "classes",
+                  "relations"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "diagramId": {
+                    "type": "string",
+                    "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                    "minLength": 1,
+                    "maxLength": 128,
+                    "examples": [
+                      "plan-2026-08-04-0001"
+                    ]
+                  },
+                  "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "kind": {
+                    "const": "class"
+                  },
+                  "description": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "classes": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "classId",
+                        "name",
+                        "kind",
+                        "attributes",
+                        "methods"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "classId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "kind": {
+                          "enum": [
+                            "class",
+                            "abstract_class",
+                            "interface",
+                            "enum",
+                            "record"
+                          ]
+                        },
+                        "stereotype": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100
+                        },
+                        "package": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "componentId": {
+                          "description": "Applied or proposed component this class belongs to.",
+                          "allOf": [
+                            {
+                              "type": "string",
+                              "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                              "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                              "examples": [
+                                "shop-platform.orders.domain"
+                              ]
+                            }
+                          ]
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "change": {
+                          "description": "How the proposal treats this part. Omitted means unchanged context.",
+                          "enum": [
+                            "add",
+                            "modify",
+                            "remove",
+                            "unchanged"
+                          ]
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "maxItems": 60,
+                          "items": {
+                            "description": "One attribute, constant or enum literal. memberId stays stable across revisions.",
+                            "type": "object",
+                            "required": [
+                              "memberId",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "memberId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "type": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "public",
+                                  "protected",
+                                  "private",
+                                  "package"
+                                ]
+                              },
+                              "static": {
+                                "type": "boolean"
+                              },
+                              "default": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4000
+                              },
+                              "change": {
+                                "description": "How the proposal treats this part. Omitted means unchanged context.",
+                                "enum": [
+                                  "add",
+                                  "modify",
+                                  "remove",
+                                  "unchanged"
+                                ]
+                              },
+                              "previous": {
+                                "description": "The signature before a modification.",
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "methods": {
+                          "type": "array",
+                          "maxItems": 60,
+                          "items": {
+                            "description": "One operation with its full signature. memberId stays stable across revisions.",
+                            "type": "object",
+                            "required": [
+                              "memberId",
+                              "name"
+                            ],
+                            "additionalProperties": false,
+                            "properties": {
+                              "memberId": {
+                                "type": "string",
+                                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                                "minLength": 1,
+                                "maxLength": 128,
+                                "examples": [
+                                  "plan-2026-08-04-0001"
+                                ]
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "parameters": {
+                                "type": "array",
+                                "maxItems": 30,
+                                "items": {
+                                  "type": "object",
+                                  "required": [
+                                    "name"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    },
+                                    "type": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 500
+                                    }
+                                  }
+                                }
+                              },
+                              "returns": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "visibility": {
+                                "enum": [
+                                  "public",
+                                  "protected",
+                                  "private",
+                                  "package"
+                                ]
+                              },
+                              "static": {
+                                "type": "boolean"
+                              },
+                              "abstract": {
+                                "type": "boolean"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 4000
+                              },
+                              "change": {
+                                "description": "How the proposal treats this part. Omitted means unchanged context.",
+                                "enum": [
+                                  "add",
+                                  "modify",
+                                  "remove",
+                                  "unchanged"
+                                ]
+                              },
+                              "previous": {
+                                "description": "The signature before a modification.",
+                                "allOf": [
+                                  {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 500
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "relations": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "description": "sourceClassId is the subclass, implementer, whole, or dependent end; targetClassId is the superclass, interface, part, or dependency.",
+                      "type": "object",
+                      "required": [
+                        "relationId",
+                        "sourceClassId",
+                        "targetClassId",
+                        "kind"
+                      ],
+                      "additionalProperties": false,
+                      "properties": {
+                        "relationId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "sourceClassId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "targetClassId": {
+                          "type": "string",
+                          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                          "minLength": 1,
+                          "maxLength": 128,
+                          "examples": [
+                            "plan-2026-08-04-0001"
+                          ]
+                        },
+                        "kind": {
+                          "enum": [
+                            "inheritance",
+                            "realization",
+                            "composition",
+                            "aggregation",
+                            "association",
+                            "dependency"
+                          ]
+                        },
+                        "label": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 200
+                        },
+                        "sourceMultiplicity": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "targetMultiplicity": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 20
+                        },
+                        "description": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 4000
+                        },
+                        "change": {
+                          "description": "How the proposal treats this part. Omitted means unchanged context.",
+                          "enum": [
+                            "add",
+                            "modify",
+                            "remove",
+                            "unchanged"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "anyOf": [
+            {
+              "properties": {
+                "operations": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "annotations": {
+                  "minItems": 1
+                }
+              }
+            },
+            {
+              "properties": {
+                "diagrams": {
+                  "minItems": 1
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "clientEventId",
+        "serverEventId",
+        "receivedAt",
+        "duplicate",
+        "viewRevision",
+        "proposalRevision",
+        "runId",
+        "agentId",
+        "affected"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "clientEventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "serverEventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "type": "string",
+          "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "run-2026-08-04-0001"
+          ]
+        },
+        "agentId": {
+          "type": "string",
+          "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "subagent-openapi-contract"
+          ]
+        },
+        "affected": {
+          "type": "object",
+          "required": [
+            "componentIds",
+            "relationshipIds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "componentIds": {
+              "type": "array",
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                "examples": [
+                  "shop-platform.orders.domain"
+                ]
+              }
+            },
+            "relationshipIds": {
+              "type": "array",
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                "minLength": 1,
+                "maxLength": 128,
+                "examples": [
+                  "plan-2026-08-04-0001"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventType": "proposal.saved"
+  },
+  "visualise_proposal_remove": {
+    "input": {
+      "allOf": [
+        {
+          "allOf": [
+            {
+              "type": "object",
+              "required": [
+                "contractVersion",
+                "projectId"
+              ],
+              "properties": {
+                "contractVersion": {
+                  "type": "string",
+                  "const": "2.0.0"
+                },
+                "projectId": {
+                  "type": "string",
+                  "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                  "examples": [
+                    "visualise-ai"
+                  ]
+                }
+              }
+            }
+          ],
+          "type": "object",
+          "required": [
+            "clientEventId",
+            "runId",
+            "agentId",
+            "parentAgentId",
+            "occurredAt"
+          ],
+          "properties": {
+            "clientEventId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "runId": {
+              "type": "string",
+              "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "run-2026-08-04-0001"
+              ]
+            },
+            "agentId": {
+              "type": "string",
+              "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "subagent-openapi-contract"
+              ]
+            },
+            "parentAgentId": {
+              "oneOf": [
+                {
+                  "type": "string",
+                  "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+                  "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                  "examples": [
+                    "subagent-openapi-contract"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "occurredAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "expectedProposalRevision",
+        "proposalId"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "expectedProposalRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "clientEventId",
+        "serverEventId",
+        "receivedAt",
+        "duplicate",
+        "viewRevision",
+        "proposalRevision",
+        "runId",
+        "agentId",
+        "affected"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "clientEventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "serverEventId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "duplicate": {
+          "type": "boolean"
+        },
+        "viewRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "proposalRevision": {
+          "oneOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "runId": {
+          "type": "string",
+          "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "run-2026-08-04-0001"
+          ]
+        },
+        "agentId": {
+          "type": "string",
+          "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "subagent-openapi-contract"
+          ]
+        },
+        "affected": {
+          "type": "object",
+          "required": [
+            "componentIds",
+            "relationshipIds"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "componentIds": {
+              "type": "array",
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                "examples": [
+                  "shop-platform.orders.domain"
+                ]
+              }
+            },
+            "relationshipIds": {
+              "type": "array",
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                "minLength": 1,
+                "maxLength": 128,
+                "examples": [
+                  "plan-2026-08-04-0001"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventType": "proposal.removed"
+  },
+  "visualise_proposal_feedback_read": {
+    "input": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "contractVersion",
+            "projectId"
+          ],
+          "properties": {
+            "contractVersion": {
+              "type": "string",
+              "const": "2.0.0"
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            }
+          }
+        },
+        {
+          "type": "object",
+          "properties": {
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "cursor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposalId"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        },
+        "status": {
+          "description": "Which threads to return; open by default.",
+          "enum": [
+            "open",
+            "all"
+          ]
+        },
+        "afterReview": {
+          "description": "Number of the last review already handled; zero before the first.",
+          "allOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          ]
+        },
+        "waitSeconds": {
+          "description": "Wait this long for a review newer than afterReview before answering.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 30
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposalId",
+        "proposalRevision",
+        "feedbackRevision",
+        "reviewStatus",
+        "latestReview",
+        "items",
+        "nextCursor"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        },
+        "proposalRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "feedbackRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "reviewStatus": {
+          "description": "The user's decision on the current proposal revision; pending until one exists.",
+          "enum": [
+            "pending",
+            "changes_requested",
+            "accepted",
+            "rejected"
+          ]
+        },
+        "latestReview": {
+          "oneOf": [
+            {
+              "description": "One decision the user sent back, numbered from one per proposal.",
+              "type": "object",
+              "required": [
+                "reviewId",
+                "number",
+                "proposalRevision",
+                "decision",
+                "note",
+                "createdAt"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "reviewId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "proposalRevision": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "decision": {
+                  "enum": [
+                    "changes_requested",
+                    "accepted",
+                    "rejected"
+                  ]
+                },
+                "note": {
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "createdAt": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "Z$"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "required": [
+              "threadId",
+              "anchor",
+              "anchorMissing",
+              "proposalRevision",
+              "status",
+              "messages"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "threadId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "anchor": {
+                "description": "Any point of a proposal. Anchors use stable IDs, so they survive a new revision.",
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "type"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "proposal"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "component"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                        "examples": [
+                          "shop-platform.orders.domain"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "id"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "relationship"
+                      },
+                      "id": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "diagramId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "diagram"
+                      },
+                      "diagramId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "diagramId",
+                      "classId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "class"
+                      },
+                      "diagramId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "classId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "diagramId",
+                      "classId",
+                      "memberId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "member"
+                      },
+                      "diagramId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "classId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "memberId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "diagramId",
+                      "relationId"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "type": {
+                        "const": "relation"
+                      },
+                      "diagramId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      },
+                      "relationId": {
+                        "type": "string",
+                        "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "examples": [
+                          "plan-2026-08-04-0001"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "anchorMissing": {
+                "description": "The current revision no longer contains this point.",
+                "type": "boolean"
+              },
+              "proposalRevision": {
+                "description": "Revision the thread was opened on.",
+                "allOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                ]
+              },
+              "status": {
+                "description": "open waits for the agent, addressed waits for the user, resolved is closed by the user.",
+                "enum": [
+                  "open",
+                  "addressed",
+                  "resolved"
+                ]
+              },
+              "messages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "messageId",
+                    "author",
+                    "runId",
+                    "agentId",
+                    "body",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "messageId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "author": {
+                      "enum": [
+                        "user",
+                        "agent"
+                      ]
+                    },
+                    "runId": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+                          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                          "examples": [
+                            "run-2026-08-04-0001"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "agentId": {
+                      "oneOf": [
+                        {
+                          "type": "string",
+                          "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+                          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                          "examples": [
+                            "subagent-openapi-contract"
+                          ]
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "body": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 4000
+                    },
+                    "createdAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "Z$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "nextCursor": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "eventType": null
+  },
+  "visualise_proposal_feedback_reply": {
+    "input": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "contractVersion",
+            "projectId"
+          ],
+          "properties": {
+            "contractVersion": {
+              "type": "string",
+              "const": "2.0.0"
+            },
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposalId",
+        "threadId",
+        "messageId",
+        "runId",
+        "agentId",
+        "body",
+        "addressed"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        },
+        "threadId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "messageId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "runId": {
+          "type": "string",
+          "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "run-2026-08-04-0001"
+          ]
+        },
+        "agentId": {
+          "type": "string",
+          "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+          "examples": [
+            "subagent-openapi-contract"
+          ]
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "addressed": {
+          "description": "True hands the thread back to the user; false keeps it open, for example for a question.",
+          "type": "boolean"
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {
+          "type": "object",
+          "required": [
+            "projectId",
+            "modelRevision",
+            "projectPosition"
+          ],
+          "properties": {
+            "projectId": {
+              "type": "string",
+              "description": "Stable, human-readable project slug. Lowercase alphanumerics and hyphens,\n3 to 64 characters, must start and end with an alphanumeric character.\n",
+              "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+              "examples": [
+                "visualise-ai"
+              ]
+            },
+            "modelRevision": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "projectPosition": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      ],
+      "type": "object",
+      "required": [
+        "proposalId",
+        "feedbackRevision",
+        "thread"
+      ],
+      "unevaluatedProperties": false,
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+          "minLength": 1,
+          "maxLength": 128,
+          "examples": [
+            "plan-2026-08-04-0001"
+          ]
+        },
+        "feedbackRevision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "thread": {
+          "type": "object",
+          "required": [
+            "threadId",
+            "anchor",
+            "anchorMissing",
+            "proposalRevision",
+            "status",
+            "messages"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "threadId": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "anchor": {
+              "description": "Any point of a proposal. Anchors use stable IDs, so they survive a new revision.",
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "type"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "proposal"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "component"
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Identifier of an architecture component, stable across snapshots. Lowercase\nalphanumerics plus `.`, `_` and `-`; must start and end with an alphanumeric\ncharacter. Dotted paths are a convention, not a hierarchy: the hierarchy is expressed\nexclusively through `parentComponentId`.\n",
+                      "pattern": "^[a-z0-9][a-z0-9._-]{0,126}[a-z0-9]$",
+                      "examples": [
+                        "shop-platform.orders.domain"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "id"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "relationship"
+                    },
+                    "id": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "diagramId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "diagram"
+                    },
+                    "diagramId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "diagramId",
+                    "classId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "class"
+                    },
+                    "diagramId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    },
+                    "classId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "diagramId",
+                    "classId",
+                    "memberId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "member"
+                    },
+                    "diagramId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    },
+                    "classId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    },
+                    "memberId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "type",
+                    "diagramId",
+                    "relationId"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "type": {
+                      "const": "relation"
+                    },
+                    "diagramId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    },
+                    "relationId": {
+                      "type": "string",
+                      "description": "Opaque, agent-assigned identifier for a domain object such as a plan, work step,\nfeedback item, diff, risk or relationship. Stable for the lifetime of the run.\n",
+                      "minLength": 1,
+                      "maxLength": 128,
+                      "examples": [
+                        "plan-2026-08-04-0001"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "anchorMissing": {
+              "description": "The current revision no longer contains this point.",
+              "type": "boolean"
+            },
+            "proposalRevision": {
+              "description": "Revision the thread was opened on.",
+              "allOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                }
+              ]
+            },
+            "status": {
+              "description": "open waits for the agent, addressed waits for the user, resolved is closed by the user.",
+              "enum": [
+                "open",
+                "addressed",
+                "resolved"
+              ]
+            },
+            "messages": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "items": {
+                "type": "object",
+                "required": [
+                  "messageId",
+                  "author",
+                  "runId",
+                  "agentId",
+                  "body",
+                  "createdAt"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "messageId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "author": {
+                    "enum": [
+                      "user",
+                      "agent"
+                    ]
+                  },
+                  "runId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "description": "Identifier of one agent run inside a project. Same character rules as `ProjectId`.\nA run groups every agent, plan and work event of a single orchestrated session.\n",
+                        "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                        "examples": [
+                          "run-2026-08-04-0001"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "agentId": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "description": "Identifier of the reporting agent, unique within a run. Same character rules as\n`ProjectId`.\n",
+                        "pattern": "^[a-z0-9][a-z0-9-]{1,62}[a-z0-9]$",
+                        "examples": [
+                          "subagent-openapi-contract"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "createdAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "Z$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "eventType": null
   },
   "visualise_view_render": {
     "input": {
@@ -4253,6 +8119,8 @@
           "element_not_found",
           "element_exists",
           "view_not_found",
+          "proposal_not_found",
+          "thread_not_found",
           "reference_invalid",
           "revision_conflict",
           "stale_cursor",
@@ -4309,6 +8177,11 @@
         "maximum": 9007199254740991
       },
       "currentViewRevision": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 9007199254740991
+      },
+      "currentProposalRevision": {
         "type": "integer",
         "minimum": 0,
         "maximum": 9007199254740991

@@ -26,9 +26,9 @@ export function StatusLegend({ className }: { className?: string }) {
   const { t } = useTranslation('canvas')
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1.5', className)}>
-      <span className="pane-heading">{t('legend.workStateTitle')}</span>
-      <ul className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5', className)}>
+      <span className="pane-heading w-32 shrink-0">{t('legend.workStateTitle')}</span>
+      <ul className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
         {WORK_STATES.map((state) => {
           const Icon = state.icon
           return (
@@ -78,7 +78,8 @@ export function StatusLegendDialog() {
       <DialogTrigger asChild>
         <Button variant="ghost" size="sm" className="h-6 gap-1 px-1.5 text-xs">
           <Info className="size-3.5" aria-hidden="true" />
-          {t('legend.explain')}
+          {/* A narrow pane keeps the icon, so the legend stays one row. */}
+          <span className="sr-only @3xl:not-sr-only">{t('legend.explain')}</span>
         </Button>
       </DialogTrigger>
       {/* shadcn ships the close control with a hard-coded English "Close";

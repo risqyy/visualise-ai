@@ -1,11 +1,11 @@
 # MCP domain tools
 
-The `/mcp` Streamable HTTP endpoint exposes 14 implemented tools in source-built Compose from contract
+The `/mcp` Streamable HTTP endpoint exposes 20 implemented tools in source-built Compose from contract
 2.0.0. The official SDK negotiates the transport independently of domain runs.
 Use `tools/list` for precise schemas, descriptions and read/write annotations,
 then `visualise_discover` for implemented names and limits. Four view tools and
 `visualise_view_render` are included. A directly started backend without
-`RENDER_ENTRY_URL` omits rendering and exposes 13 tools. Older released images
+`RENDER_ENTRY_URL` omits rendering and exposes 19 tools. Older released images
 must not be presumed to contain the current source-built capabilities.
 
 Official Go SDK **v1.7.0** and the checked TypeScript SDK **1.30.0** negotiate
@@ -51,6 +51,35 @@ credentials. See [operations](operations.md#mcp-access-and-native-rendering).
 5. Read `visualise_context_read` using the **literal** run ID. The MCP string
    `current` is an ordinary run ID, not the legacy REST alias. Retain IDs for
    reconnecting. A dropped transport never closes a run or finishes an agent.
+
+## Propose first, discuss, then build
+
+A proposal shows a change without applying it. `modelRevision` stays the same.
+
+1. Call `visualise_proposal_put` with the current `expectedModelRevision`,
+   `expectedProposalRevision: 0` and a `proposal`: `proposalId`, `title`, a Markdown
+   `summary`, `operations` (the same as in `visualise_model_mutate`), `annotations`
+   and `diagrams`. At least one of the three lists must have an entry.
+2. Give every class, attribute, method and relation in a diagram a **stable ID**
+   and keep it across revisions. Comments are attached to these IDs. Mark what
+   changes with `change: "add" | "modify" | "remove"`; `previous` holds the old
+   signature.
+   The cockpit derives an **impact chain** from the relationships in the model:
+   whatever uses a changed component, directly or through others. Explain the
+   effect with an entry in `annotations` on the affected component; it is shown
+   in the chain. Set `componentId` on classes so that class changes count too.
+3. Call `visualise_proposal_feedback_read` with `afterReview` set to the last review
+   number you have seen (0 at first) and `waitSeconds` up to 30. It returns early
+   when the user decides. Repeat it while you wait.
+4. Answer each open thread with `visualise_proposal_feedback_reply`. Set
+   `addressed: true` when it is the user's turn, `false` for an interim answer
+   while you are still working on it. Only the user resolves a thread.
+5. On `changes_requested`, put the complete revised proposal with the current
+   `expectedProposalRevision`. This asks the user for a new decision.
+6. On `accepted`, implement the change, then report it with
+   `visualise_model_mutate`. **Nothing is applied for you.**
+
+The user finds proposals at `/projects/<projectId>/proposals`.
 
 No MCP client needs to construct a REST envelope, schemaVersion or event type.
 The checked examples in `api/examples/model-view-mcp/` show exact input shapes.

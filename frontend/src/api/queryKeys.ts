@@ -49,6 +49,13 @@ export const queryKeys = {
   views: (projectId: ProjectId) => [...queryKeys.project(projectId), 'views'] as const,
   view: (projectId: ProjectId, viewId: string) => [...queryKeys.views(projectId), 'definition', viewId] as const,
 
+  /** Prefix of the proposal list, every definition and every feedback thread. */
+  proposals: (projectId: ProjectId) => [...queryKeys.project(projectId), 'proposals'] as const,
+  proposal: (projectId: ProjectId, proposalId: string) =>
+    [...queryKeys.proposals(projectId), 'definition', proposalId] as const,
+  proposalFeedback: (projectId: ProjectId, proposalId: string) =>
+    [...queryKeys.proposals(projectId), 'feedback', proposalId] as const,
+
   /** Paged run list of a project. */
   runs: (projectId: ProjectId) =>
     [...queryKeys.project(projectId), 'runs'] as const,

@@ -12,6 +12,8 @@ export interface FetchJsonOptions {
   signal?: AbortSignal
   /** Query parameters; `undefined` and `null` entries are dropped. */
   query?: Record<string, string | number | boolean | null | undefined>
+  /** Sent as a JSON `POST`; without it the request is a `GET`. */
+  body?: unknown
   /** Injected in tests; defaults to the global `fetch`. */
   fetchImpl?: typeof fetch
 }
@@ -48,13 +50,17 @@ export async function fetchJson<T>(
   path: string,
   options: FetchJsonOptions = {},
 ): Promise<T> {
-  const { fetchImpl = fetch, signal, query } = options
+  const { fetchImpl = fetch, signal, query, body } = options
   const url = apiUrl(path, query)
 
   let response: Response
   try {
     response = await fetchImpl(url, {
-      headers: { Accept: 'application/json, application/problem+json' },
+      headers: {
+        Accept: 'application/json, application/problem+json',
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
       ...(signal ? { signal } : {}),
     })
   } catch (cause) {

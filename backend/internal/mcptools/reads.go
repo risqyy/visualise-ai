@@ -75,6 +75,23 @@ func (s *Service) read(ctx context.Context, name string, args map[string]any) (a
 		}
 		return s.page(args, cursor{Operation: name, Project: project, Snapshot: decimal(snapshot.ProjectPosition)}, counters(project, snapshot.ModelRevision, snapshot.ProjectPosition), items)
 
+	case "visualise_proposal_get":
+		return store.New(s.db).ReadProposal(ctx, args["projectId"].(string), args["proposalId"].(string))
+	case "visualise_proposal_feedback_read":
+		return s.feedback(ctx, args)
+	case "visualise_proposal_feedback_reply":
+		return s.replyToFeedback(ctx, args)
+	case "visualise_proposals_list":
+		project := args["projectId"].(string)
+		snapshot, err := store.New(s.db).ListProposals(ctx, project)
+		if err != nil {
+			return nil, err
+		}
+		items := make([]keyed, 0, len(snapshot.Items))
+		for _, item := range snapshot.Items {
+			items = append(items, keyed{item.ProposalID, item})
+		}
+		return s.page(args, cursor{Operation: name, Project: project, Snapshot: decimal(snapshot.ProjectPosition)}, counters(project, snapshot.ModelRevision, snapshot.ProjectPosition), items)
 	case "visualise_discover":
 		return map[string]any{"contractVersion": "2.0.0", "tools": s.Names(), "viewKinds": []string{"architecture"}, "limits": map[string]int{"maxOperations": 100, "maxPageSize": 200, "maxRequestBytes": 1048576, "maxStructuredResponseBytes": 1048576, "maxImageBytes": 4194304}}, nil
 	case "visualise_projects_list":

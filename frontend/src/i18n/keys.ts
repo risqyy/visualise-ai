@@ -23,6 +23,7 @@ import type { ParseKeys } from 'i18next'
 export type CommonKey = ParseKeys<'common'>
 export type ErrorsKey = ParseKeys<'errors'>
 export type ProjectsKey = ParseKeys<'projects'>
+export type ProposalsKey = ParseKeys<'proposals'>
 export type WorkspaceKey = ParseKeys<'workspace'>
 export type CanvasKey = ParseKeys<'canvas'>
 export type AgentsKey = ParseKeys<'agents'>

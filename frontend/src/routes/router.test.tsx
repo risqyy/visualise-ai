@@ -46,6 +46,7 @@ describe('routing', () => {
             lastEventAt: '2026-08-04T09:00:00Z',
             lastPosition: 3,
             currentRunId: null,
+            awaitingReviewCount: 0,
             counts: {
               runs: 0,
               openRuns: 0,

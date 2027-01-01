@@ -38,10 +38,10 @@ export function RelationshipLegend({
   if (styles.length === 0) return null
 
   return (
-    <div className={cn('flex flex-wrap items-center gap-x-4 gap-y-1.5', className)}>
-      <span className="pane-heading">{t('legend.relationshipTitle')}</span>
+    <div className={cn('flex flex-wrap items-center gap-x-3 gap-y-1.5', className)}>
+      <span className="pane-heading w-32 shrink-0">{t('legend.relationshipTitle')}</span>
       <ul
-        className="flex flex-wrap items-center gap-x-4 gap-y-1.5"
+        className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
         data-testid="relationship-legend"
       >
         {styles.map((style) => (
@@ -58,7 +58,7 @@ export function RelationshipLegend({
                     dasharray={style.strokeDasharray}
                     marker={style.marker}
                   />
-                  <span className="font-mono text-[11px]">{style.abbreviation}</span>
+                  <span className="font-mono text-xs">{style.abbreviation}</span>
                 </span>
               </TooltipTrigger>
               <TooltipContent>

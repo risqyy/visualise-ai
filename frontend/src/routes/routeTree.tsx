@@ -11,9 +11,10 @@ import { projectQuery } from '@/api/queries'
 import { ErrorPage, NotFoundPage } from './pages/ErrorPage'
 import { ProjectIndexPage } from './pages/ProjectIndexPage'
 import { ProjectsPage } from './pages/ProjectsPage'
+import { ProposalsPage } from '@/proposals/ProposalsPage'
 import { RootLayout } from './pages/RootLayout'
 import { WorkspacePage } from './pages/WorkspacePage'
-import { validateWorkspaceSearch } from './searchParams'
+import { validateProposalsSearch, validateWorkspaceSearch } from './searchParams'
 
 /**
  * Code-based route definitions.
@@ -27,6 +28,7 @@ import { validateWorkspaceSearch } from './searchParams'
  *   /projects                            -> project list
  *   /projects/$projectId                 -> redirect to the project's current run
  *   /projects/$projectId/runs/$runId     -> workspace (three panes)
+ *   /projects/$projectId/proposals       -> review of proposed changes
  *
  * The workspace additionally carries validated search parameters, see
  * `./searchParams`.
@@ -91,8 +93,15 @@ export const runRoute = createRoute({
   component: WorkspacePage,
 })
 
+export const proposalsRoute = createRoute({
+  getParentRoute: () => projectRoute,
+  path: 'proposals',
+  validateSearch: validateProposalsSearch,
+  component: ProposalsPage,
+})
+
 export const routeTree = rootRoute.addChildren([
   indexRoute,
   projectsRoute,
-  projectRoute.addChildren([projectIndexRoute, runRoute]),
+  projectRoute.addChildren([projectIndexRoute, runRoute, proposalsRoute]),
 ])

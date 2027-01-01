@@ -26,6 +26,7 @@
   --graphite-700: oklch(0.31 0.007 265);
   --graphite-600: oklch(0.42 0.008 265);
   --graphite-400: oklch(0.63 0.009 265);
+  --graphite-300: oklch(0.73 0.008 265);
   --graphite-200: oklch(0.83 0.006 265);
   --graphite-050: oklch(0.95 0.003 265);
 
@@ -41,12 +42,12 @@
   --secondary: var(--graphite-800);
   --secondary-foreground: var(--graphite-050);
   --muted: var(--graphite-850);
-  --muted-foreground: var(--graphite-400);
+  --muted-foreground: var(--graphite-300);
   --accent: var(--graphite-800);
   --accent-foreground: var(--graphite-050);
   --destructive: oklch(0.62 0.19 25);
-  --border: var(--graphite-800);
-  --input: var(--graphite-800);
+  --border: var(--graphite-700);
+  --input: var(--graphite-600);
   /* Focus ring: deliberately high contrast against every graphite step. */
   --ring: oklch(0.78 0.11 235);
 
@@ -102,6 +103,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+
+  --color-graphite-600: var(--graphite-600);
+  --color-graphite-400: var(--graphite-400);
 
   --color-canvas: var(--canvas);
   --color-canvas-grid: var(--canvas-grid);

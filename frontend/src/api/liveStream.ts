@@ -255,6 +255,9 @@ export function affectedQueryKeys(event: StreamedEvent, depth = 0): QueryKey[] {
     case 'view.saved':
     case 'view.removed':
       return [queryKeys.views(project)]
+    case 'proposal.saved':
+    case 'proposal.removed':
+      return [queryKeys.proposals(project), queryKeys.projectDetail(project)]
     case 'context.opened':
       return [queryKeys.agents(project, run), queryKeys.runs(project), queryKeys.projectDetail(project)]
     case 'work.scope_reported':
@@ -295,10 +298,10 @@ export function affectedQueryKeys(event: StreamedEvent, depth = 0): QueryKey[] {
 
     case 'model.mutation_applied':
     case 'architecture.snapshot_published':
-      return [queryKeys.architecture(project), queryKeys.components(project), queryKeys.runScope(project), queryKeys.views(project)]
+      return [queryKeys.architecture(project), queryKeys.components(project), queryKeys.runScope(project), queryKeys.views(project), queryKeys.proposals(project)]
 
     case 'component.change_applied':
-      return [queryKeys.architecture(project), queryKeys.component(project, event.payload.component.componentId), queryKeys.views(project)]
+      return [queryKeys.architecture(project), queryKeys.component(project, event.payload.component.componentId), queryKeys.views(project), queryKeys.proposals(project)]
     case 'component.change_planned':
       return [
         queryKeys.architecture(project),
@@ -306,7 +309,7 @@ export function affectedQueryKeys(event: StreamedEvent, depth = 0): QueryKey[] {
       ]
 
     case 'relationship.change_applied':
-      return dedupe([queryKeys.architecture(project), queryKeys.component(project, event.payload.relationship.sourceComponentId), queryKeys.component(project, event.payload.relationship.targetComponentId), queryKeys.views(project)])
+      return dedupe([queryKeys.architecture(project), queryKeys.component(project, event.payload.relationship.sourceComponentId), queryKeys.component(project, event.payload.relationship.targetComponentId), queryKeys.views(project), queryKeys.proposals(project)])
     case 'relationship.change_planned':
       return dedupe([
         queryKeys.architecture(project),

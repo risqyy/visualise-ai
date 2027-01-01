@@ -72,9 +72,9 @@ async function createStreamFaultProxy() {
   }
 }
 
-async function sameExplanationOnFocusAndHover(page: Page, badge: Locator, language: 'de' | 'en', hint: string) {
-  const projects = page.getByRole('banner').getByRole('link', { name: language === 'de' ? 'Projekte' : 'Projects', exact: true })
-  await projects.focus()
+async function sameExplanationOnFocusAndHover(page: Page, badge: Locator, hint: string) {
+  const proposals = page.getByRole('banner').getByTestId('open-proposals')
+  await proposals.focus()
   await page.keyboard.press('Tab')
   await expect(badge).toBeFocused()
   await expect(badge).toHaveAttribute('aria-describedby', /\S+/)
@@ -84,7 +84,7 @@ async function sameExplanationOnFocusAndHover(page: Page, badge: Locator, langua
   const keyboardText = await tooltip.innerText()
   await badge.press('Escape')
   await expect(tooltip).toHaveCount(0)
-  await projects.focus()
+  await proposals.focus()
   await badge.hover()
   await expect(tooltip).toHaveText(keyboardText, { useInnerText: true })
   await page.mouse.move(0, 0)
@@ -121,7 +121,7 @@ test('connection transitions are announced once while focus, evidence and REST s
         ? 'Keine Live-Verbindung. Angezeigt wird der zuletzt geladene Stand — er wird nicht mehr aktualisiert.'
         : 'No live connection. What is shown is the last state loaded — it is no longer being updated.'
       await expect(announcement).toHaveText(liveHint)
-      await sameExplanationOnFocusAndHover(page, badge, language, liveHint)
+      await sameExplanationOnFocusAndHover(page, badge, liveHint)
       const focusAnchor = page.getByTestId(`language-option-${language}`)
       await focusAnchor.focus()
       const originalUrl = page.url()
@@ -170,7 +170,7 @@ test('connection transitions are announced once while focus, evidence and REST s
         await expect(page.locator('.react-flow__node')).toHaveCount(nodesBefore)
         await expect(page.getByTestId('inspector-context')).toHaveAttribute('data-component-id', TAX)
         await expect(page.getByTestId('unified-diff')).toHaveCount(3)
-        await sameExplanationOnFocusAndHover(page, badge, language, offlineHint)
+        await sameExplanationOnFocusAndHover(page, badge, offlineHint)
         await focusAnchor.focus()
         await page.screenshot({ path: testInfo.outputPath(`connection-offline-${language}.png`) })
 

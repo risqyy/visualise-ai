@@ -1,9 +1,10 @@
 import { Link } from '@tanstack/react-router'
-import { History, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react'
+import { GitPullRequestDraft, History, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import type { ProjectId, RunId } from '@/api/types'
 import { useCurrentRun } from '@/api/currentRun'
+import { useProject } from '@/api/queries'
 import { LanguageSwitcher } from '@/components/LanguageSwitcher'
 import { LiveConnectionBadge } from '@/components/LiveConnectionBadge'
 import { Button } from '@/components/ui/button'
@@ -28,6 +29,7 @@ export interface WorkspaceHeaderProps {
 export function WorkspaceHeader({ projectId, runId }: WorkspaceHeaderProps) {
   const { t } = useTranslation('workspace')
   const currentRun = useCurrentRun(projectId).data
+  const awaitingReview = useProject(projectId).data?.project.awaitingReviewCount ?? 0
   const historical = currentRun != null && currentRun.runId !== runId
   const leftCollapsed = useUiStore((state) => state.leftCollapsed)
   const rightCollapsed = useUiStore((state) => state.rightCollapsed)
@@ -71,6 +73,13 @@ export function WorkspaceHeader({ projectId, runId }: WorkspaceHeaderProps) {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="h-7">
+            <Link to="/projects/$projectId/proposals" params={{ projectId }} search={{}} data-testid="open-proposals">
+              <GitPullRequestDraft aria-hidden="true" />
+              {t('header.proposalsLink')}
+              {awaitingReview > 0 && <span className="bg-accent rounded-sm px-1 text-xs tabular-nums">{awaitingReview}</span>}
+            </Link>
+          </Button>
           <LiveConnectionBadge />
           <Separator orientation="vertical" className="h-5" />
           {/*

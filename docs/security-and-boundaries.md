@@ -87,6 +87,14 @@ The detailed rationale for the pipeline, including why it sanitizes rather
 than refusing to parse HTML, is in
 [ADR 0012](./decisions/0012-component-inspector-and-markdown-safety.md).
 
+## User feedback is input to an agent
+
+Comments on proposals are stored without an author identity and handed to the
+agent verbatim. **Anyone who can reach the port can write them**, so an agent
+should treat them as requests about that proposal, not as general authority.
+The write routes accept only `application/json`, which a foreign website cannot
+send with a plain form.
+
 ## What v0 explicitly does not support
 
 These are defined boundaries, not pending tasks. If a user expects one of
@@ -99,8 +107,8 @@ these capabilities, that expectation is outside the system's scope.
 | **Authentication and authorization** | See above. |
 | **Multi-tenancy** | See above. |
 | **Program execution visualization** | The cockpit shows architecture and reported work on it, not call flows or control flows. |
-| **Agent control** | Read-only observation. There is no channel back to the agent: no stopping, redirecting, or approving. |
-| **Prompting from the application** | There is no input field that sends anything to the agent. |
+| **Agent control** | No starting, stopping or redirecting. Users can comment on a proposal and accept or reject it; the agent decides when it reads that and nothing is applied automatically. See [ADR 0046](./decisions/0046-proposals-class-diagrams-and-user-feedback.md). |
+| **Prompting from the application** | The only input is feedback on a proposal an agent submitted. There is no free chat with an agent. |
 | **Judging whether work is correct** | The system performs no quality or drift assessment. `risk.reported` and `problem.reported` are the agent's own reports about its work. The human judges. |
 
 Status is also reported, never inferred. There is no stall detection or

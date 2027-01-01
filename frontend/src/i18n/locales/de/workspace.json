@@ -1,6 +1,7 @@
 {
   "header": {
     "contextLabel": "Kontext",
+    "proposalsLink": "Vorschläge",
     "projectsLink": "Projekte",
     "historicalRun": "Historischer Run",
     "backToCurrentRun": "Zum aktuellen Run",
@@ -24,6 +25,7 @@
     "leftLabel": "Run- und Agent-Bereich",
     "leftWidthLabel": "Breite des Run- und Agent-Bereichs",
     "rightLabel": "Inspector",
+    "width": "Breite: {{pane}}",
     "rightWidthLabel": "Breite des Inspectors"
   },
   "navigation": {

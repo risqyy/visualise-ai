@@ -5,7 +5,7 @@
  * (openapi-typescript). Edit the contract, then regenerate.
  *
  * authority: api/openapi.yaml
- * sha256:    41dbd8561aea9b4b7bb9dcddbb4952351780aff9964eb3fae66fe9a34f44fcd7
+ * sha256:    213930b484df26429bdbe925456d2a7bdd64efbca82db882556a410354c72027
  *
  * `npm run check:contract` — also run by the Vitest suite — fails when this
  * file no longer matches the authority above.
@@ -445,6 +445,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{projectId}/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List architecture proposals
+         * @description Proposals are stored beside the applied model. Pages bind projectPosition; restart on stale_cursor.
+         */
+        get: operations["listProposals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read one architecture proposal
+         * @description Returns the stored change set and the parts that no longer fit the current model. Reading or storing a proposal never changes the applied model.
+         */
+        get: operations["getProposal"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal-feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read comments and decisions on one proposal
+         * @description User feedback is stored beside the agent event log and never changes the proposal or the applied model.
+         */
+        get: operations["getProposalFeedback"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal-feedback/threads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comment on one point of a proposal
+         * @description Opens a thread for the agent.
+         */
+        post: operations["createFeedbackThread"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal-feedback/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Answer in a thread as the user
+         * @description A user message reopens the thread for the agent.
+         */
+        post: operations["createFeedbackMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal-feedback/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve or reopen a thread
+         * @description Only the user resolves threads.
+         */
+        post: operations["setFeedbackThreadStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/proposal-feedback/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a decision back to the agent
+         * @description Binds to one proposal revision and wakes a waiting agent. Nothing is applied.
+         */
+        post: operations["createProposalReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -512,7 +652,7 @@ export interface components {
          *     Low-level tool, terminal and file-read events are intentionally absent.
          * @enum {string}
          */
-        EventType: "agent.started" | "agent.status_reported" | "agent.progress_reported" | "agent.finished" | "plan.published" | "plan.step_updated" | "work.step_started" | "work.step_completed" | "feedback.published" | "architecture.snapshot_published" | "component.change_planned" | "component.change_applied" | "relationship.change_planned" | "relationship.change_applied" | "diff.reported" | "risk.reported" | "problem.reported" | "correction.issued" | "retraction.issued" | "run.finished" | "model.mutation_applied" | "view.removed" | "view.saved" | "work.scope_reported" | "work.reported" | "context.opened";
+        EventType: "agent.started" | "agent.status_reported" | "agent.progress_reported" | "agent.finished" | "plan.published" | "plan.step_updated" | "work.step_started" | "work.step_completed" | "feedback.published" | "architecture.snapshot_published" | "component.change_planned" | "component.change_applied" | "relationship.change_planned" | "relationship.change_applied" | "diff.reported" | "risk.reported" | "problem.reported" | "correction.issued" | "retraction.issued" | "run.finished" | "model.mutation_applied" | "proposal.removed" | "proposal.saved" | "view.removed" | "view.saved" | "work.scope_reported" | "work.reported" | "context.opened";
         /**
          * @description Kind of change applied to a component or relationship of the architecture model.
          * @enum {string}
@@ -1151,7 +1291,7 @@ export interface components {
          *     one envelope schema, which in turn fixes the payload schema. A body whose `type` is not
          *     in the mapping cannot match any branch and is rejected.
          */
-        IngestEventRequest: components["schemas"]["AgentStartedEvent"] | components["schemas"]["AgentStatusReportedEvent"] | components["schemas"]["AgentProgressReportedEvent"] | components["schemas"]["AgentFinishedEvent"] | components["schemas"]["PlanPublishedEvent"] | components["schemas"]["PlanStepUpdatedEvent"] | components["schemas"]["WorkStepStartedEvent"] | components["schemas"]["WorkStepCompletedEvent"] | components["schemas"]["FeedbackPublishedEvent"] | components["schemas"]["ArchitectureSnapshotPublishedEvent"] | components["schemas"]["ComponentChangePlannedEvent"] | components["schemas"]["ComponentChangeAppliedEvent"] | components["schemas"]["RelationshipChangePlannedEvent"] | components["schemas"]["RelationshipChangeAppliedEvent"] | components["schemas"]["DiffReportedEvent"] | components["schemas"]["RiskReportedEvent"] | components["schemas"]["ProblemReportedEvent"] | components["schemas"]["CorrectionIssuedEvent"] | components["schemas"]["RetractionIssuedEvent"] | components["schemas"]["RunFinishedEvent"] | components["schemas"]["ModelMutationAppliedEvent"] | components["schemas"]["ViewRemovedEvent"] | components["schemas"]["ViewSavedEvent"] | components["schemas"]["WorkScopeReportedEvent"] | components["schemas"]["WorkReportedEvent"] | components["schemas"]["ContextOpenedEvent"];
+        IngestEventRequest: components["schemas"]["AgentStartedEvent"] | components["schemas"]["AgentStatusReportedEvent"] | components["schemas"]["AgentProgressReportedEvent"] | components["schemas"]["AgentFinishedEvent"] | components["schemas"]["PlanPublishedEvent"] | components["schemas"]["PlanStepUpdatedEvent"] | components["schemas"]["WorkStepStartedEvent"] | components["schemas"]["WorkStepCompletedEvent"] | components["schemas"]["FeedbackPublishedEvent"] | components["schemas"]["ArchitectureSnapshotPublishedEvent"] | components["schemas"]["ComponentChangePlannedEvent"] | components["schemas"]["ComponentChangeAppliedEvent"] | components["schemas"]["RelationshipChangePlannedEvent"] | components["schemas"]["RelationshipChangeAppliedEvent"] | components["schemas"]["DiffReportedEvent"] | components["schemas"]["RiskReportedEvent"] | components["schemas"]["ProblemReportedEvent"] | components["schemas"]["CorrectionIssuedEvent"] | components["schemas"]["RetractionIssuedEvent"] | components["schemas"]["RunFinishedEvent"] | components["schemas"]["ModelMutationAppliedEvent"] | components["schemas"]["ProposalRemovedEvent"] | components["schemas"]["ProposalSavedEvent"] | components["schemas"]["ViewRemovedEvent"] | components["schemas"]["ViewSavedEvent"] | components["schemas"]["WorkScopeReportedEvent"] | components["schemas"]["WorkReportedEvent"] | components["schemas"]["ContextOpenedEvent"];
         /**
          * @description Envelope of a streamed event: the ingested envelope plus the server-assigned metadata
          *     `position`, `serverEventId` and `receivedAt`. Base schema only; the concrete streamed
@@ -1427,7 +1567,7 @@ export interface components {
          *     the server-assigned `position`, `serverEventId` and `receivedAt`. The SSE `event:`
          *     field always equals the `type` of the object.
          */
-        StreamedEvent: components["schemas"]["StreamedAgentStartedEvent"] | components["schemas"]["StreamedAgentStatusReportedEvent"] | components["schemas"]["StreamedAgentProgressReportedEvent"] | components["schemas"]["StreamedAgentFinishedEvent"] | components["schemas"]["StreamedPlanPublishedEvent"] | components["schemas"]["StreamedPlanStepUpdatedEvent"] | components["schemas"]["StreamedWorkStepStartedEvent"] | components["schemas"]["StreamedWorkStepCompletedEvent"] | components["schemas"]["StreamedFeedbackPublishedEvent"] | components["schemas"]["StreamedArchitectureSnapshotPublishedEvent"] | components["schemas"]["StreamedComponentChangePlannedEvent"] | components["schemas"]["StreamedComponentChangeAppliedEvent"] | components["schemas"]["StreamedRelationshipChangePlannedEvent"] | components["schemas"]["StreamedRelationshipChangeAppliedEvent"] | components["schemas"]["StreamedDiffReportedEvent"] | components["schemas"]["StreamedRiskReportedEvent"] | components["schemas"]["StreamedProblemReportedEvent"] | components["schemas"]["StreamedCorrectionIssuedEvent"] | components["schemas"]["StreamedRetractionIssuedEvent"] | components["schemas"]["StreamedRunFinishedEvent"] | components["schemas"]["StreamedModelMutationAppliedEvent"] | components["schemas"]["StreamedViewRemovedEvent"] | components["schemas"]["StreamedViewSavedEvent"] | components["schemas"]["StreamedWorkScopeReportedEvent"] | components["schemas"]["StreamedWorkReportedEvent"] | components["schemas"]["StreamedContextOpenedEvent"];
+        StreamedEvent: components["schemas"]["StreamedAgentStartedEvent"] | components["schemas"]["StreamedAgentStatusReportedEvent"] | components["schemas"]["StreamedAgentProgressReportedEvent"] | components["schemas"]["StreamedAgentFinishedEvent"] | components["schemas"]["StreamedPlanPublishedEvent"] | components["schemas"]["StreamedPlanStepUpdatedEvent"] | components["schemas"]["StreamedWorkStepStartedEvent"] | components["schemas"]["StreamedWorkStepCompletedEvent"] | components["schemas"]["StreamedFeedbackPublishedEvent"] | components["schemas"]["StreamedArchitectureSnapshotPublishedEvent"] | components["schemas"]["StreamedComponentChangePlannedEvent"] | components["schemas"]["StreamedComponentChangeAppliedEvent"] | components["schemas"]["StreamedRelationshipChangePlannedEvent"] | components["schemas"]["StreamedRelationshipChangeAppliedEvent"] | components["schemas"]["StreamedDiffReportedEvent"] | components["schemas"]["StreamedRiskReportedEvent"] | components["schemas"]["StreamedProblemReportedEvent"] | components["schemas"]["StreamedCorrectionIssuedEvent"] | components["schemas"]["StreamedRetractionIssuedEvent"] | components["schemas"]["StreamedRunFinishedEvent"] | components["schemas"]["StreamedModelMutationAppliedEvent"] | components["schemas"]["StreamedProposalRemovedEvent"] | components["schemas"]["StreamedProposalSavedEvent"] | components["schemas"]["StreamedViewRemovedEvent"] | components["schemas"]["StreamedViewSavedEvent"] | components["schemas"]["StreamedWorkScopeReportedEvent"] | components["schemas"]["StreamedWorkReportedEvent"] | components["schemas"]["StreamedContextOpenedEvent"];
         /**
          * @description Acknowledgement of an ingested event. Returned with `201` for a first delivery and with
          *     `200` for an idempotent retry, in which case the originally assigned `position` and
@@ -1457,6 +1597,7 @@ export interface components {
         Problem: {
             errors?: components["schemas"]["ValidationError"][];
             currentViewRevision?: number;
+            currentProposalRevision?: number;
             currentModelRevision?: number;
             /**
              * Format: uri
@@ -1508,6 +1649,7 @@ export interface components {
          */
         ValidationProblem: {
             currentViewRevision?: number;
+            currentProposalRevision?: number;
             currentModelRevision?: number;
             /**
              * Format: uri
@@ -1568,6 +1710,8 @@ export interface components {
              *     opened one.
              */
             currentRunId: components["schemas"]["RunId"] | null;
+            /** @description Proposals whose current revision has no user decision yet. */
+            awaitingReviewCount: number;
         };
         /** @description Sizes of the read models of one project. */
         ProjectCounts: {
@@ -1593,6 +1737,8 @@ export interface components {
             /** @description The run a root orchestrator opened last, or `null`. */
             currentRunId: components["schemas"]["RunId"] | null;
             counts: components["schemas"]["ProjectCounts"];
+            /** @description Proposals whose current revision has no user decision yet. */
+            awaitingReviewCount: number;
         };
         /**
          * @description Body of `GET /api/v1/projects`. Not scoped to one project, so `projectPosition` is the
@@ -2171,6 +2317,7 @@ export interface components {
             receivedAt: components["schemas"]["MV_Timestamp"];
             duplicate: boolean;
             viewRevision: components["schemas"]["MV_Revision"] | null;
+            proposalRevision: components["schemas"]["MV_Revision"] | null;
             runId: components["schemas"]["MV_RunId"];
             agentId: components["schemas"]["MV_AgentId"];
             affected: components["schemas"]["MV_Scope"];
@@ -2383,6 +2530,294 @@ export interface components {
             expectedViewRevision: components["schemas"]["MV_Revision"];
             viewId: components["schemas"]["MV_Identifier"];
         } & components["schemas"]["MV_WriteIdentity"];
+        /** @description A reported note on one applied or proposed element. It changes nothing by itself. */
+        MV_Annotation: {
+            target: components["schemas"]["MV_Target"];
+            note: string;
+        };
+        /**
+         * @description How the proposal treats this part. Omitted means unchanged context.
+         * @enum {unknown}
+         */
+        MV_ProposedChange: "add" | "modify" | "remove" | "unchanged";
+        /** @enum {unknown} */
+        MV_Visibility: "public" | "protected" | "private" | "package";
+        MV_ShortText: string;
+        MV_NoteText: string;
+        /** @description One attribute, constant or enum literal. memberId stays stable across revisions. */
+        MV_ClassAttribute: {
+            memberId: components["schemas"]["MV_Identifier"];
+            name: components["schemas"]["MV_ShortText"];
+            type?: components["schemas"]["MV_ShortText"];
+            visibility?: components["schemas"]["MV_Visibility"];
+            static?: boolean;
+            default?: components["schemas"]["MV_ShortText"];
+            description?: components["schemas"]["MV_NoteText"];
+            change?: components["schemas"]["MV_ProposedChange"];
+            /** @description The signature before a modification. */
+            previous?: components["schemas"]["MV_ShortText"];
+        };
+        /** @description One operation with its full signature. memberId stays stable across revisions. */
+        MV_ClassMethod: {
+            memberId: components["schemas"]["MV_Identifier"];
+            name: components["schemas"]["MV_ShortText"];
+            parameters?: {
+                name: components["schemas"]["MV_ShortText"];
+                type?: components["schemas"]["MV_ShortText"];
+            }[];
+            returns?: components["schemas"]["MV_ShortText"];
+            visibility?: components["schemas"]["MV_Visibility"];
+            static?: boolean;
+            abstract?: boolean;
+            description?: components["schemas"]["MV_NoteText"];
+            change?: components["schemas"]["MV_ProposedChange"];
+            /** @description The signature before a modification. */
+            previous?: components["schemas"]["MV_ShortText"];
+        };
+        MV_DiagramClass: {
+            classId: components["schemas"]["MV_Identifier"];
+            name: string;
+            /** @enum {unknown} */
+            kind: "class" | "abstract_class" | "interface" | "enum" | "record";
+            stereotype?: string;
+            package?: string;
+            /** @description Applied or proposed component this class belongs to. */
+            componentId?: components["schemas"]["MV_ComponentId"];
+            description?: components["schemas"]["MV_NoteText"];
+            change?: components["schemas"]["MV_ProposedChange"];
+            attributes: components["schemas"]["MV_ClassAttribute"][];
+            methods: components["schemas"]["MV_ClassMethod"][];
+        };
+        /** @description sourceClassId is the subclass, implementer, whole, or dependent end; targetClassId is the superclass, interface, part, or dependency. */
+        MV_ClassRelation: {
+            relationId: components["schemas"]["MV_Identifier"];
+            sourceClassId: components["schemas"]["MV_Identifier"];
+            targetClassId: components["schemas"]["MV_Identifier"];
+            /** @enum {unknown} */
+            kind: "inheritance" | "realization" | "composition" | "aggregation" | "association" | "dependency";
+            label?: string;
+            sourceMultiplicity?: string;
+            targetMultiplicity?: string;
+            description?: components["schemas"]["MV_NoteText"];
+            change?: components["schemas"]["MV_ProposedChange"];
+        };
+        /** @description One complete UML class diagram. IDs are unique within the diagram. */
+        MV_ClassDiagram: {
+            diagramId: components["schemas"]["MV_Identifier"];
+            title: string;
+            /** @constant */
+            kind: "class";
+            description?: components["schemas"]["MV_NoteText"];
+            classes: components["schemas"]["MV_DiagramClass"][];
+            relations: components["schemas"]["MV_ClassRelation"][];
+        };
+        /** @description A complete change proposal, stored beside the applied model and never applied by the server. Operations use the exact mutation vocabulary, diagrams carry full class designs, and annotations describe general changes that leave the structure alone. At least one of the three must be present. */
+        MV_Proposal: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            title: string;
+            /** @description Rationale in Markdown. */
+            summary: string;
+            operations: components["schemas"]["MV_Operation"][];
+            annotations: components["schemas"]["MV_Annotation"][];
+            diagrams: components["schemas"]["MV_ClassDiagram"][];
+        } | {
+            operations?: unknown;
+        } | {
+            annotations?: unknown;
+        } | {
+            diagrams?: unknown;
+        };
+        /**
+         * @description The user's decision on the current proposal revision; pending until one exists.
+         * @enum {unknown}
+         */
+        MV_ReviewStatus: "pending" | "changes_requested" | "accepted" | "rejected";
+        /** @description Revision, origin and the model revision the proposal was last validated against. */
+        MV_ProposalMetadata: {
+            reviewStatus: components["schemas"]["MV_ReviewStatus"];
+            openThreadCount: number;
+            proposalRevision: components["schemas"]["MV_Revision"];
+            baseModelRevision: components["schemas"]["MV_Revision"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            reportedAt: components["schemas"]["MV_Timestamp"];
+        };
+        MV_ProposalSummary: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            title: string;
+            operationCount: number;
+            annotationCount: number;
+            diagramCount: number;
+        } & components["schemas"]["MV_ProposalMetadata"];
+        /** @description Parts of the proposal that no longer fit the current model. Pointers are relative to the proposal, for example /operations/2. Empty means the proposal still fits. */
+        MV_ProposalConflicts: {
+            pointer: string;
+            /** @enum {unknown} */
+            code: "invalid_input" | "element_exists" | "element_not_found" | "reference_invalid";
+            message: string;
+        }[];
+        MV_ProposalsListInput: components["schemas"]["MV_ReadIdentity"] & components["schemas"]["MV_Page"];
+        MV_ProposalsListResult: {
+            nextCursor: components["schemas"]["MV_NextCursor"];
+            items: components["schemas"]["MV_ProposalSummary"][];
+        } & components["schemas"]["MV_Counters"];
+        MV_ProposalGetInput: {
+            proposalId: components["schemas"]["MV_Identifier"];
+        } & components["schemas"]["MV_ReadIdentity"];
+        MV_ProposalGetResult: {
+            proposal: components["schemas"]["MV_Proposal"];
+            conflicts: components["schemas"]["MV_ProposalConflicts"];
+        } & (components["schemas"]["MV_Counters"] & components["schemas"]["MV_ProposalMetadata"]);
+        MV_ProposalPutInput: {
+            expectedModelRevision: components["schemas"]["MV_Revision"];
+            expectedProposalRevision: components["schemas"]["MV_Revision"];
+            proposal: components["schemas"]["MV_Proposal"];
+        } & components["schemas"]["MV_WriteIdentity"];
+        MV_ProposalRemoveInput: {
+            expectedProposalRevision: components["schemas"]["MV_Revision"];
+            proposalId: components["schemas"]["MV_Identifier"];
+        } & components["schemas"]["MV_WriteIdentity"];
+        /** @description Any point of a proposal. Anchors use stable IDs, so they survive a new revision. */
+        MV_FeedbackAnchor: {
+            /** @constant */
+            type: "proposal";
+        } | {
+            /** @constant */
+            type: "component";
+            id: components["schemas"]["MV_ComponentId"];
+        } | {
+            /** @constant */
+            type: "relationship";
+            id: components["schemas"]["MV_Identifier"];
+        } | {
+            /** @constant */
+            type: "diagram";
+            diagramId: components["schemas"]["MV_Identifier"];
+        } | {
+            /** @constant */
+            type: "class";
+            diagramId: components["schemas"]["MV_Identifier"];
+            classId: components["schemas"]["MV_Identifier"];
+        } | {
+            /** @constant */
+            type: "member";
+            diagramId: components["schemas"]["MV_Identifier"];
+            classId: components["schemas"]["MV_Identifier"];
+            memberId: components["schemas"]["MV_Identifier"];
+        } | {
+            /** @constant */
+            type: "relation";
+            diagramId: components["schemas"]["MV_Identifier"];
+            relationId: components["schemas"]["MV_Identifier"];
+        };
+        MV_FeedbackMessage: {
+            messageId: components["schemas"]["MV_Uuid"];
+            /** @enum {unknown} */
+            author: "user" | "agent";
+            runId: components["schemas"]["MV_RunId"] | null;
+            agentId: components["schemas"]["MV_AgentId"] | null;
+            body: components["schemas"]["MV_NoteText"];
+            createdAt: components["schemas"]["MV_Timestamp"];
+        };
+        MV_FeedbackThread: {
+            threadId: components["schemas"]["MV_Uuid"];
+            anchor: components["schemas"]["MV_FeedbackAnchor"];
+            /** @description The current revision no longer contains this point. */
+            anchorMissing: boolean;
+            /** @description Revision the thread was opened on. */
+            proposalRevision: components["schemas"]["MV_Revision"];
+            /**
+             * @description open waits for the agent, addressed waits for the user, resolved is closed by the user.
+             * @enum {unknown}
+             */
+            status: "open" | "addressed" | "resolved";
+            messages: components["schemas"]["MV_FeedbackMessage"][];
+        };
+        /** @description One decision the user sent back, numbered from one per proposal. */
+        MV_ProposalReview: {
+            reviewId: components["schemas"]["MV_Uuid"];
+            number: components["schemas"]["MV_Revision"];
+            proposalRevision: components["schemas"]["MV_Revision"];
+            /** @enum {unknown} */
+            decision: "changes_requested" | "accepted" | "rejected";
+            note: components["schemas"]["MV_NoteText"] | null;
+            createdAt: components["schemas"]["MV_Timestamp"];
+        };
+        /** @description Everything the user and agents said about one proposal. */
+        MV_ProposalFeedback: {
+            projectId: components["schemas"]["MV_ProjectId"];
+            proposalId: components["schemas"]["MV_Identifier"];
+            proposalRevision: components["schemas"]["MV_Revision"];
+            feedbackRevision: components["schemas"]["MV_Revision"];
+            reviewStatus: components["schemas"]["MV_ReviewStatus"];
+            reviews: components["schemas"]["MV_ProposalReview"][];
+            threads: components["schemas"]["MV_FeedbackThread"][];
+        };
+        /** @description A user comment on one point. A repeated threadId with the same content is a retry. */
+        MV_ThreadCreateRequest: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            proposalRevision: components["schemas"]["MV_Revision"];
+            threadId: components["schemas"]["MV_Uuid"];
+            messageId: components["schemas"]["MV_Uuid"];
+            anchor: components["schemas"]["MV_FeedbackAnchor"];
+            body: components["schemas"]["MV_NoteText"];
+        };
+        MV_ThreadMessageRequest: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            threadId: components["schemas"]["MV_Uuid"];
+            messageId: components["schemas"]["MV_Uuid"];
+            body: components["schemas"]["MV_NoteText"];
+        };
+        MV_ThreadStatusRequest: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            threadId: components["schemas"]["MV_Uuid"];
+            /** @enum {unknown} */
+            status: "open" | "resolved";
+        };
+        MV_ReviewCreateRequest: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            proposalRevision: components["schemas"]["MV_Revision"];
+            reviewId: components["schemas"]["MV_Uuid"];
+            /** @enum {unknown} */
+            decision: "changes_requested" | "accepted" | "rejected";
+            note: components["schemas"]["MV_NoteText"] | null;
+        };
+        MV_FeedbackReadInput: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            /**
+             * @description Which threads to return; open by default.
+             * @enum {unknown}
+             */
+            status?: "open" | "all";
+            /** @description Number of the last review already handled; zero before the first. */
+            afterReview?: components["schemas"]["MV_Revision"];
+            /** @description Wait this long for a review newer than afterReview before answering. */
+            waitSeconds?: number;
+        } & (components["schemas"]["MV_ReadIdentity"] & components["schemas"]["MV_Page"]);
+        MV_FeedbackReadResult: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            proposalRevision: components["schemas"]["MV_Revision"];
+            feedbackRevision: components["schemas"]["MV_Revision"];
+            reviewStatus: components["schemas"]["MV_ReviewStatus"];
+            latestReview: components["schemas"]["MV_ProposalReview"] | null;
+            items: components["schemas"]["MV_FeedbackThread"][];
+            nextCursor: components["schemas"]["MV_NextCursor"];
+        } & components["schemas"]["MV_Counters"];
+        MV_FeedbackReplyInput: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            threadId: components["schemas"]["MV_Uuid"];
+            messageId: components["schemas"]["MV_Uuid"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            body: components["schemas"]["MV_NoteText"];
+            /** @description True hands the thread back to the user; false keeps it open, for example for a question. */
+            addressed: boolean;
+        } & components["schemas"]["MV_ReadIdentity"];
+        MV_FeedbackReplyResult: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            feedbackRevision: components["schemas"]["MV_Revision"];
+            thread: components["schemas"]["MV_FeedbackThread"];
+        } & components["schemas"]["MV_Counters"];
         MV_Viewport: {
             width: number;
             height: number;
@@ -2440,7 +2875,7 @@ export interface components {
         };
         MV_Error: {
             /** @enum {unknown} */
-            code: "invalid_input" | "unsupported_contract_version" | "project_not_found" | "run_not_found" | "element_not_found" | "element_exists" | "view_not_found" | "reference_invalid" | "revision_conflict" | "stale_cursor" | "client_event_id_conflict" | "run_not_started" | "run_already_finished" | "unknown_agent" | "parent_agent_unknown" | "agent_already_started" | "run_already_started" | "terminal_event_not_allowed" | "correction_target_unknown" | "response_too_large" | "render_failed" | "render_timeout" | "cancelled" | "work_step_not_started" | "work_step_already_started" | "internal_error";
+            code: "invalid_input" | "unsupported_contract_version" | "project_not_found" | "run_not_found" | "element_not_found" | "element_exists" | "view_not_found" | "proposal_not_found" | "thread_not_found" | "reference_invalid" | "revision_conflict" | "stale_cursor" | "client_event_id_conflict" | "run_not_started" | "run_already_finished" | "unknown_agent" | "parent_agent_unknown" | "agent_already_started" | "run_already_started" | "terminal_event_not_allowed" | "correction_target_unknown" | "response_too_large" | "render_failed" | "render_timeout" | "cancelled" | "work_step_not_started" | "work_step_already_started" | "internal_error";
             message: string;
             fields: {
                 pointer: string;
@@ -2448,6 +2883,7 @@ export interface components {
             }[];
             currentModelRevision?: components["schemas"]["MV_Revision"];
             currentViewRevision?: components["schemas"]["MV_Revision"];
+            currentProposalRevision?: components["schemas"]["MV_Revision"];
             existingProjectPosition?: components["schemas"]["MV_Revision"];
         };
         /** @description Future REST ingestion envelope. Generate the concrete branches from this definition; never add these names to current server capabilities before implementation. */
@@ -2461,7 +2897,7 @@ export interface components {
             parentAgentId: components["schemas"]["MV_AgentId"] | null;
             occurredAt: components["schemas"]["MV_Timestamp"];
             /** @enum {unknown} */
-            type: "context.opened" | "work.reported" | "model.mutation_applied" | "work.scope_reported" | "view.saved" | "view.removed";
+            type: "context.opened" | "work.reported" | "model.mutation_applied" | "work.scope_reported" | "view.saved" | "view.removed" | "proposal.saved" | "proposal.removed";
             payload: Record<string, unknown>;
         } & ({
             /** @constant */
@@ -2502,6 +2938,21 @@ export interface components {
             payload?: {
                 expectedViewRevision: components["schemas"]["MV_Revision"];
                 viewId: components["schemas"]["MV_Identifier"];
+            };
+        } | {
+            /** @constant */
+            type?: "proposal.saved";
+            payload?: {
+                expectedModelRevision: components["schemas"]["MV_Revision"];
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposal: components["schemas"]["MV_Proposal"];
+            };
+        } | {
+            /** @constant */
+            type?: "proposal.removed";
+            payload?: {
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposalId: components["schemas"]["MV_Identifier"];
             };
         });
         /** @enum {string} */
@@ -2755,6 +3206,94 @@ export interface components {
             payload: {
                 expectedViewRevision: components["schemas"]["MV_Revision"];
                 viewId: components["schemas"]["MV_Identifier"];
+            };
+            position: number;
+            serverEventId: components["schemas"]["Uuid"];
+            receivedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description proposal.saved command, generated from contract 2.0.0. */
+        ProposalSavedEvent: {
+            /** @constant */
+            schemaVersion: "2.0";
+            clientEventId: components["schemas"]["MV_Uuid"];
+            projectId: components["schemas"]["MV_ProjectId"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            parentAgentId: components["schemas"]["MV_AgentId"] | null;
+            occurredAt: components["schemas"]["MV_Timestamp"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal.saved";
+            payload: {
+                expectedModelRevision: components["schemas"]["MV_Revision"];
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposal: components["schemas"]["MV_Proposal"];
+            };
+        };
+        /** @description proposal.saved command, generated from contract 2.0.0. */
+        StreamedProposalSavedEvent: {
+            /** @constant */
+            schemaVersion: "2.0";
+            clientEventId: components["schemas"]["MV_Uuid"];
+            projectId: components["schemas"]["MV_ProjectId"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            parentAgentId: components["schemas"]["MV_AgentId"] | null;
+            occurredAt: components["schemas"]["MV_Timestamp"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal.saved";
+            payload: {
+                expectedModelRevision: components["schemas"]["MV_Revision"];
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposal: components["schemas"]["MV_Proposal"];
+            };
+            position: number;
+            serverEventId: components["schemas"]["Uuid"];
+            receivedAt: components["schemas"]["Timestamp"];
+        };
+        /** @description proposal.removed command, generated from contract 2.0.0. */
+        ProposalRemovedEvent: {
+            /** @constant */
+            schemaVersion: "2.0";
+            clientEventId: components["schemas"]["MV_Uuid"];
+            projectId: components["schemas"]["MV_ProjectId"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            parentAgentId: components["schemas"]["MV_AgentId"] | null;
+            occurredAt: components["schemas"]["MV_Timestamp"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal.removed";
+            payload: {
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposalId: components["schemas"]["MV_Identifier"];
+            };
+        };
+        /** @description proposal.removed command, generated from contract 2.0.0. */
+        StreamedProposalRemovedEvent: {
+            /** @constant */
+            schemaVersion: "2.0";
+            clientEventId: components["schemas"]["MV_Uuid"];
+            projectId: components["schemas"]["MV_ProjectId"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            parentAgentId: components["schemas"]["MV_AgentId"] | null;
+            occurredAt: components["schemas"]["MV_Timestamp"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "proposal.removed";
+            payload: {
+                expectedProposalRevision: components["schemas"]["MV_Revision"];
+                proposalId: components["schemas"]["MV_Identifier"];
             };
             position: number;
             serverEventId: components["schemas"]["Uuid"];
@@ -3443,6 +3982,363 @@ export interface operations {
             };
             /** @description The project or view does not exist, or the view was removed. */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    listProposals: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+            };
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description One consistent page of proposals. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalsListResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            404: components["responses"]["ProjectNotFound"];
+            /** @description The cursor snapshot changed; restart pagination. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getProposal: {
+        parameters: {
+            query: {
+                proposalId: components["schemas"]["Identifier"];
+            };
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The proposal and its current conflicts. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalGetResult"];
+                };
+            };
+            /** @description The project or proposal does not exist, or the proposal was removed. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    getProposalFeedback: {
+        parameters: {
+            query: {
+                proposalId: components["schemas"]["Identifier"];
+            };
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description All threads and reviews of the proposal. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalFeedback"];
+                };
+            };
+            /** @description The project or proposal does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createFeedbackThread: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MV_ThreadCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The feedback after this request. A retry with the same ID returns the same state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalFeedback"];
+                };
+            };
+            /** @description The request is malformed or exceeds a limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal or thread does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal revision moved on, or the ID was used with different content. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createFeedbackMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MV_ThreadMessageRequest"];
+            };
+        };
+        responses: {
+            /** @description The feedback after this request. A retry with the same ID returns the same state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalFeedback"];
+                };
+            };
+            /** @description The request is malformed or exceeds a limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal or thread does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal revision moved on, or the ID was used with different content. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    setFeedbackThreadStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MV_ThreadStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description The feedback after this request. A retry with the same ID returns the same state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalFeedback"];
+                };
+            };
+            /** @description The request is malformed or exceeds a limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal or thread does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal revision moved on, or the ID was used with different content. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    createProposalReview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Project the request is scoped to. */
+                projectId: components["parameters"]["ProjectIdPath"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MV_ReviewCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description The feedback after this request. A retry with the same ID returns the same state. */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MV_ProposalFeedback"];
+                };
+            };
+            /** @description The request is malformed or exceeds a limit. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal or thread does not exist. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The proposal revision moved on, or the ID was used with different content. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["Problem"];
+                };
+            };
+            /** @description The body is not application/json. */
+            415: {
                 headers: {
                     [name: string]: unknown;
                 };

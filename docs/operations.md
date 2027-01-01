@@ -157,7 +157,7 @@ checkout.
 | `MCP_ALLOWED_ORIGINS` | Exact origins including scheme and external port, without a path | Compose: `http://` plus the same hosts/ports | Browser access through a different origin |
 | `MCP_REQUEST_TIMEOUT` | Deadline for an MCP method call | `45s` | When deliberately choosing different transport limits |
 | `MCP_SESSION_TIMEOUT` | SDK session timeout; not a domain-level run timeout | `5m` | When deliberately choosing a different session lifetime |
-| `RENDER_ENTRY_URL` | Trusted production frontend entry point | Compose sets `http://frontend:8080/render.html`; a directly run backend without this value offers only 13 tools | Running the backend directly outside Compose |
+| `RENDER_ENTRY_URL` | Trusted production frontend entry point | Compose sets `http://frontend:8080/render.html`; a directly run backend without this value offers only 19 tools | Running the backend directly outside Compose |
 | `RENDER_BROWSER_PATH` | Chromium binary | `/usr/bin/chromium` | Custom local installation outside Compose |
 | `DATABASE_URL` | Full PostgreSQL DSN. Assembled by `docker-compose.yml` from the `POSTGRES_*` values. | assembled | Only when the backend should use a different database |
 
@@ -181,7 +181,7 @@ normal local startup still builds from `./backend` and `./frontend`.
 
 ## MCP access and native rendering
 
-Source-built Compose offers 14 tools at `http://localhost:8080/mcp` using the
+Source-built Compose offers 20 tools at `http://localhost:8080/mcp` using the
 official Go SDK 1.7.0. The verified TypeScript client uses SDK 1.30.0.
 The stateful transport negotiates 2025-11-25 and supports the older versions
 listed in [ADR 0030](decisions/0030-official-mcp-http-transport.md), but not

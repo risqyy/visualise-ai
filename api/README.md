@@ -2,7 +2,7 @@
 
 The implemented [model/view/MCP contract](../docs/model-view-mcp-contract.md)
 uses `model-view-mcp.schema.yaml` and `model-view-mcp.tools.yaml` as its frozen
-structural authority. Source-built Compose exposes all 14 tools, including
+structural authority. Source-built Compose exposes all 20 tools, including
 native PNG rendering. `npm test` checks generated REST/MCP schemas, examples,
 closed objects and rejection boundaries. Runtime evidence and coverage limits
 are recorded in [local acceptance](../docs/epic-75-acceptance.md).
@@ -93,12 +93,14 @@ event.
 | Correction | `correction.issued`, `retraction.issued` |
 | Run | `run.finished` |
 
-The table above contains the 20 legacy `schemaVersion: "1.0"` types. Six
+The table above contains the 20 legacy `schemaVersion: "1.0"` types. Eight
 `schemaVersion: "2.0"` command events extend the same closed ingestion/stream
 catalogue: `model.mutation_applied`, `context.opened`, `work.reported`,
-`work.scope_reported`, `view.saved` and `view.removed`. Each is one event and one
+`work.scope_reported`, `view.saved`, `view.removed`, `proposal.saved` and
+`proposal.removed`. Each is one event and one
 project position; a mutation contains 1–100 atomic operations. Model revision
-advances only for model writes; view revision advances independently.
+advances only for model writes; view and proposal
+revisions advance independently.
 
 Low-level tool calls, terminal commands, file reads and token usage are deliberately absent.
 

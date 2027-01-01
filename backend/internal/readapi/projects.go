@@ -24,12 +24,17 @@ func (s *Service) Projects(ctx context.Context) (ProjectsResponse, error) {
 		return ProjectsResponse{}, err
 	}
 
+	awaiting, err := s.awaitingReview(ctx)
+	if err != nil {
+		return ProjectsResponse{}, err
+	}
+
 	response := ProjectsResponse{Projects: make([]ProjectSummary, 0, len(rows))}
 	for _, row := range rows {
 		if row.LastPosition > response.ProjectPosition {
 			response.ProjectPosition = row.LastPosition
 		}
-		response.Projects = append(response.Projects, projectSummary(row))
+		response.Projects = append(response.Projects, projectSummary(row, awaiting[row.ProjectID]))
 	}
 	return response, nil
 }
@@ -57,10 +62,15 @@ func (s *Service) Project(ctx context.Context, projectID string) (ProjectRespons
 		return ProjectResponse{}, err
 	}
 
+	awaiting, err := s.awaitingReview(ctx)
+	if err != nil {
+		return ProjectResponse{}, err
+	}
+
 	return ProjectResponse{
 		ProjectPosition: project.LastPosition,
 		Project: ProjectDetail{
-			ProjectSummary: projectSummary(project),
+			ProjectSummary: projectSummary(project, awaiting[projectID]),
 			Counts:         counts,
 		},
 	}, nil
@@ -183,13 +193,31 @@ func (s *Service) plannedChanges(ctx context.Context, projectID, runID, targetID
 	return changes, nil
 }
 
-func projectSummary(row store.Project) ProjectSummary {
+// awaitingReview counts proposals without a user decision on their current
+// revision, per project.
+func (s *Service) awaitingReview(ctx context.Context) (map[string]int64, error) {
+	var rows []struct {
+		ProjectID string
+		Count     int64
+	}
+	err := s.db.WithContext(ctx).Model(&store.ArchitectureProposal{}).Select("project_id, count(*) AS count").
+		Where("NOT removed AND review_status = ?", store.ReviewPending).Group("project_id").Scan(&rows).Error
+	counts := make(map[string]int64, len(rows))
+	for _, row := range rows {
+		counts[row.ProjectID] = row.Count
+	}
+	return counts, err
+}
+
+func projectSummary(row store.Project, awaitingReview int64) ProjectSummary {
 	return ProjectSummary{
 		ProjectID:    row.ProjectID,
 		FirstSeenAt:  utc(row.FirstSeenAt),
 		LastEventAt:  utc(row.LastEventAt),
 		LastPosition: row.LastPosition,
 		CurrentRunID: nonEmpty(row.CurrentRunID),
+
+		AwaitingReviewCount: awaitingReview,
 	}
 }
 

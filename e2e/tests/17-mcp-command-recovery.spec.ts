@@ -24,7 +24,7 @@ test('17 · committed response loss, concurrent CAS and rollback use real SDK se
     const documents = JSON.parse(await readFile(join(REPO_ROOT, 'backend/internal/mcptools/schemas.json'), 'utf8')) as Record<string, { input?: unknown; eventType?: string }>
     const schemas = Object.fromEntries(Object.entries(documents).filter(([, document]) => document.input !== undefined))
     expect(reader.catalogue.tools.map((tool) => tool.name).sort()).toEqual(Object.keys(schemas).sort())
-    expect(reader.catalogue.tools).toHaveLength(14)
+    expect(reader.catalogue.tools).toHaveLength(20)
     expect((await reader.call('visualise_discover', {})).tools).toEqual(expect.arrayContaining(Object.keys(schemas)))
     await reader.call('visualise_context_open', { ...identity(), role: 'orchestrator', displayName: root, assignedTask: 'Verify model command recovery' })
     recorder = new SseRecorder(streamUrl(project, 0))
@@ -143,6 +143,8 @@ test('17 · committed response loss, concurrent CAS and rollback use real SDK se
     await page.screenshot({ path: testInfo.outputPath('mcp-three-explicit-contributors.png'), fullPage: true })
     const saved = await reader.call('visualise_view_put', { ...identity(), expectedModelRevision: 4, expectedViewRevision: 0, view: { viewId: 'temporary/view', name: 'Temporary shared view', kind: 'architecture', selection: { mode: 'all' }, orientation: 'top-down', collapsedComponentIds: [] } })
     await reader.call('visualise_view_remove', { ...identity(), expectedViewRevision: saved.viewRevision, viewId: 'temporary/view' })
+    await reader.call('visualise_proposal_put', { ...identity(), expectedModelRevision: 4, expectedProposalRevision: 0, proposal: { proposalId: 'temporary/proposal', title: 'Temporary proposal', summary: 'Saved and withdrawn.', operations: [{ op: 'component.update', componentId: 'shared-api', set: { name: 'Proposed name' } }], annotations: [], diagrams: [] } })
+    await reader.call('visualise_proposal_remove', { ...identity(), expectedProposalRevision: 1, proposalId: 'temporary/proposal' })
     for (const agent of [root, 'worker-one', 'worker-two']) {
       await reader.call('visualise_work_report', { ...identity(agent), report: { action: 'step_complete', workStepId: `${agent}-step`, summary: 'Model inspected, no code change asserted' } })
       await reader.call('visualise_work_report', { ...identity(agent), report: { action: 'agent_finish', outcome: 'completed', summary: 'Review complete' } })

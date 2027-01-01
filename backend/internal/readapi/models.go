@@ -36,6 +36,8 @@ type ProjectSummary struct {
 	LastPosition int64     `json:"lastPosition"`
 	// CurrentRunID is null until a root orchestrator has opened a run.
 	CurrentRunID *string `json:"currentRunId"`
+	// AwaitingReviewCount counts proposals the user has not decided on.
+	AwaitingReviewCount int64 `json:"awaitingReviewCount"`
 }
 
 // ProjectResponse is the body of `GET /api/v1/projects/{projectId}`.

@@ -100,6 +100,11 @@ export function ProjectsPage() {
                           <ReportedTime value={project.lastEventAt} display="relative" />
                         </span>
                       </span>
+                      {project.awaitingReviewCount > 0 && (
+                        <span className="text-foreground shrink-0 text-xs font-medium">
+                          {t('item.awaitingReview', { count: project.awaitingReviewCount })}
+                        </span>
+                      )}
                       <Badge variant="outline" className="text-2xs font-normal">
                         {project.currentRunId ? (
                           <ReportedText value={project.currentRunId} />
