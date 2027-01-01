@@ -3,6 +3,8 @@ package store
 import (
 	"context"
 	"database/sql"
+	"slices"
+	"strings"
 
 	"gorm.io/gorm"
 )
@@ -40,8 +42,11 @@ func (s *Store) ListViews(ctx context.Context, projectID string) (ViewsSnapshot,
 			return err
 		}
 		result.ModelRevision, result.ProjectPosition = project.ModelRevision, project.LastPosition
-		return tx.Model(&ArchitectureView{}).Select("view_id, definition->>'name' AS name, definition->>'kind' AS kind, revision AS view_revision").Where("project_id = ? AND NOT removed", projectID).Order("view_id").Scan(&result.Items).Error
+		return tx.Model(&ArchitectureView{}).Select("view_id, definition->>'name' AS name, definition->>'kind' AS kind, revision AS view_revision").Where("project_id = ? AND NOT removed", projectID).Scan(&result.Items).Error
 	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	// Pages search by ID in Go, so they need Go's byte order and not the
+	// collation of the database.
+	slices.SortFunc(result.Items, func(a, b ViewSummary) int { return strings.Compare(a.ViewID, b.ViewID) })
 	return result, err
 }
 

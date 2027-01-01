@@ -56,10 +56,11 @@ Ordered by how soon they will hurt.
    navigation, search, toolbar and rendering share one component
    (`frontend/src/canvas/ArchitectureCanvas.tsx`). Every canvas change risks the
    others. Extract the camera and the toolbar first; both already have tests.
-3. **Every model write costs the whole model.** `finishModelWrite`
-   (`backend/internal/store/model.go:274`) reloads the graph and issues one insert
-   per element, including unchanged ones. Renaming one component in a model of
-   1,000 elements runs over 1,000 statements. Restrict it to the changed IDs.
+3. **Every model write costs the whole model.** *Mostly fixed after the review.*
+   `finishModelWrite` (`backend/internal/store/model.go`) issued one insert per
+   element, including unchanged ones: renaming one component took 217 statements
+   in a model of 201 components, and now takes the same number as in a model of
+   one. Still open: a write loads the whole graph three times, two queries each.
 
 ### Medium
 
@@ -67,10 +68,10 @@ Ordered by how soon they will hurt.
    read completely before paging (`backend/internal/readapi/views.go`,
    `backend/internal/mcptools/reads.go`). Their cursors are tied to the project
    position, so any event makes the next page stale while agents are active.
-5. **View paging depends on the database collation.** `ListViews` sorts in
-   PostgreSQL (`backend/internal/store/view_reads.go:43`), but the page start is
-   found with a byte-wise search in Go. With a linguistic collation, views can be
-   skipped. Sort in Go, as proposals do, or add `COLLATE "C"`.
+5. **Paging depends on the database collation.** *Fixed after the review.* Views
+   and the MCP project list were sorted by PostgreSQL, but the page start is found
+   with a byte-wise search in Go. With a linguistic collation entries were skipped.
+   All lists paged this way are now sorted in Go.
 6. **Schema changes rely on GORM AutoMigrate.** It cannot rename, drop or convert
    columns and has no way back. Introduce versioned migrations before the first
    change that needs one.
@@ -93,8 +94,7 @@ Ordered by how soon they will hurt.
 
 ## Recommended order
 
-1. Findings 3 and 5: small, local changes with a clear benefit.
-2. Finding 2, before the next larger canvas feature.
-3. Findings 1 and 6, before anyone outside one machine uses the system.
+1. Finding 2, before the next larger canvas feature.
+2. Findings 1 and 6, before anyone outside one machine uses the system.
 
-None of these findings was fixed as part of this review.
+Findings 3 and 5 were addressed right after the review; the others are open.
