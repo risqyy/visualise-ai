@@ -180,7 +180,7 @@ function KindBadge({ label, className }: KindBadgeProps) {
   return (
     <span
       className={cn(
-        'border-border/80 text-muted-foreground shrink-0 rounded-sm border px-1 py-px text-[10px] leading-tight tracking-wide uppercase',
+        'border-border text-muted-foreground shrink-0 rounded-sm border px-1 py-px text-[10px] leading-tight tracking-wide uppercase',
         className,
       )}
       data-testid="node-kind"
@@ -237,7 +237,7 @@ export const ComponentNode = memo(function ComponentNode({
   return (
     <div
       className={cn(
-        'bg-card/95 border-border flex h-full w-full flex-col gap-1 overflow-hidden rounded-md border px-2.5 py-2 text-left shadow-sm',
+        'bg-card border-graphite-600 flex h-full w-full flex-col gap-1 overflow-hidden rounded-md border px-2.5 py-2 text-left shadow-sm',
         // Colour and border only, and only over 150 ms: a state arriving must
         // read as a quiet change of appearance, never as motion.
         'transition-[color,background-color,border-color,opacity] duration-150',
@@ -309,7 +309,7 @@ export const CompoundNode = memo(function CompoundNode({
   return (
     <div
       className={cn(
-        'border-border/90 bg-card/35 h-full w-full rounded-lg border',
+        'border-graphite-600 bg-card/35 h-full w-full rounded-lg border',
         'transition-[border-color,opacity] duration-150',
         // Closed, the container carries what is behind it as a stacked edge —
         // "there is more inside" without a second box and without a size that
@@ -340,7 +340,7 @@ export const CompoundNode = memo(function CompoundNode({
           the container, so it never overlaps a child. */}
       <div
         className={cn(
-          'border-border/70 flex h-10 items-center gap-1.5 px-2.5',
+          'border-border flex h-10 items-center gap-1.5 px-2.5',
           !collapsed && 'border-b',
         )}
       >

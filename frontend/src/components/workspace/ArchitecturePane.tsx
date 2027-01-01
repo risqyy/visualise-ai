@@ -13,7 +13,6 @@ import { StatusLegend } from '@/components/StatusLegend'
 import { ChangeCounter } from '@/components/workspace/ChangeCounter'
 import { PaneHeader } from '@/components/workspace/PaneHeader'
 import { RelationshipLegend } from '@/components/workspace/RelationshipLegend'
-import { Badge } from '@/components/ui/badge'
 import { ReportedText } from '@/i18n'
 import { DEFAULT_GRAPH_ORIENTATION, type GraphOrientation } from '@/canvas/graphOrientation'
 import { resolveArchitectureView } from '@/views/resolveArchitectureView'
@@ -120,7 +119,7 @@ export function ArchitecturePane({
 
   return (
     <section
-      className="pane-surface bg-canvas"
+      className="pane-surface bg-canvas @container"
       aria-label={t('pane.label')}
       data-testid="pane-architecture"
     >
@@ -128,68 +127,38 @@ export function ArchitecturePane({
         headingId="workspace-architecture-heading"
         title={t('pane.title')}
         subtitle={<ReportedText value={projectId} />}
-        // The architecture counters are intentionally allowed to wrap inside
-        // the pane. Keeping them in one unbreakable row makes the title lose
-        // all available width as soon as a locale has longer count labels.
-        className="h-auto min-h-10 items-start py-1 [&>div:first-child]:shrink-0"
-        actionsClassName="min-w-0 flex-1 shrink"
-        actions={
-          architecture.isSuccess && (
-            <div className="flex w-full min-w-0 flex-wrap items-center justify-end gap-2">
-              <ChangeCounter counts={overlay.counts} className="shrink-0" />
-              <span className="bg-border h-4 w-px" aria-hidden="true" />
-              {/*
-                The grammatical plural of these two counts is #40's, not this
-                issue's: the words moved into the catalogue, the `_one`/`_other`
-                forms follow with the locale-aware formatting service.
-              */}
-              <Badge
-                variant="outline"
-                className="text-2xs font-normal"
-                data-testid="architecture-model-count"
-              >
-                {t('pane.modelComponents', { count: componentCount })}
-              </Badge>
-              {proposalComponentCount > 0 && (
-                <Badge
-                  variant="outline"
-                  className="text-2xs font-normal"
-                  data-testid="architecture-proposal-count"
-                >
-                  {t('pane.proposedComponents', { count: proposalComponentCount })}
-                </Badge>
-              )}
-              {evidenceComponentCount > 0 && (
-                <Badge
-                  variant="outline"
-                  className="text-2xs font-normal"
-                  data-testid="architecture-evidence-count"
-                >
-                  {t('pane.evidenceComponents', { count: evidenceComponentCount })}
-                </Badge>
-              )}
-              <Badge
-                variant="outline"
-                className="text-2xs font-normal"
-                title={t('pane.relationshipSummaryHint')}
-                data-testid="architecture-relationship-count"
-              >
-                {t('pane.reportedRelationships', { count: relationshipCount })}
-                {currentMetrics !== null && (
-                  <>
-                    {' · '}
-                    {t('pane.renderedConnections', {
-                      count: currentMetrics.visibleConnectionCount,
-                    })}
-                  </>
-                )}
-              </Badge>
-            </div>
-          )
-        }
+        actions={architecture.isSuccess && <ChangeCounter counts={overlay.counts} />}
       />
 
-      {onSelectView && <ViewSelector projectId={projectId} viewId={viewId} onSelectView={onSelectView} />}
+      {/* What is shown on the left, how much of it on the right. It is one fixed
+          row wherever both fit, and only then grows by a second one. */}
+      <div className="border-border flex min-h-10 shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b px-3 py-1">
+        {onSelectView && <ViewSelector projectId={projectId} viewId={viewId} onSelectView={onSelectView} />}
+        {architecture.isSuccess && (
+          <ul className="text-muted-foreground divide-border ml-auto flex items-center divide-x text-xs whitespace-nowrap tabular-nums [&>li]:px-2.5 [&>li:first-child]:pl-0 [&>li:last-child]:pr-0">
+            <li data-testid="architecture-model-count">{t('pane.modelComponents', { count: componentCount })}</li>
+            {proposalComponentCount > 0 && (
+              <li data-testid="architecture-proposal-count">
+                {t('pane.proposedComponents', { count: proposalComponentCount })}
+              </li>
+            )}
+            {evidenceComponentCount > 0 && (
+              <li data-testid="architecture-evidence-count">
+                {t('pane.evidenceComponents', { count: evidenceComponentCount })}
+              </li>
+            )}
+            <li title={t('pane.relationshipSummaryHint')} data-testid="architecture-relationship-count">
+              {t('pane.reportedRelationships', { count: relationshipCount })}
+              {currentMetrics !== null && (
+                <>
+                  {' · '}
+                  {t('pane.renderedConnections', { count: currentMetrics.visibleConnectionCount })}
+                </>
+              )}
+            </li>
+          </ul>
+        )}
+      </div>
       {viewId !== undefined && savedView.isError && <p role="status" className="px-3 py-2 text-xs">{t('views.unavailable')}</p>}
       {(missingCount > 0 || boundaryCount > 0 || outsideSelection) && <div role="status" className="border-border border-b px-3 py-2 text-xs" data-testid="view-diagnostics">
         {missingCount > 0 && <p>{t('views.missing', { count: missingCount })}</p>}
@@ -233,7 +202,7 @@ export function ArchitecturePane({
         )}
       </div>
 
-      <div className="border-border bg-card/80 shrink-0 space-y-1.5 border-t px-3 py-2">
+      <div className="border-border bg-card shrink-0 space-y-1.5 border-t px-3 py-2">
         <RelationshipLegend kinds={presentKinds} />
         <StatusLegend />
       </div>

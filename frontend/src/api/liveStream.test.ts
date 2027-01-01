@@ -77,6 +77,7 @@ describe('affectedQueryKeys', () => {
       queryKeys.components(PROJECT_ID),
       queryKeys.runScope(PROJECT_ID),
       queryKeys.views(PROJECT_ID),
+      queryKeys.proposals(PROJECT_ID),
     ])
   })
 
@@ -90,6 +91,7 @@ describe('affectedQueryKeys', () => {
       queryKeys.architecture(PROJECT_ID),
       queryKeys.component(PROJECT_ID, COMPONENT_A),
       queryKeys.views(PROJECT_ID),
+      queryKeys.proposals(PROJECT_ID),
     ])
   })
 

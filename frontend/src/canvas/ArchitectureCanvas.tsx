@@ -1802,7 +1802,7 @@ function ArchitectureCanvasInner({
               <Tooltip>
                 <TooltipTrigger asChild>
                   <span
-                    className="text-muted-foreground px-1 text-[11px] whitespace-nowrap"
+                    className="text-muted-foreground px-1 text-xs whitespace-nowrap"
                     data-testid="canvas-detail-level"
                   >
                     {t('detail.indicator', {
@@ -1819,7 +1819,7 @@ function ArchitectureCanvasInner({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span
-                      className="text-muted-foreground px-1 text-[11px] whitespace-nowrap"
+                      className="text-muted-foreground px-1 text-xs whitespace-nowrap"
                       data-testid="canvas-visibility"
                     >
                       {t(DISCLOSURE_LABEL_KEYS.visibility, {
@@ -1839,7 +1839,7 @@ function ArchitectureCanvasInner({
                 <Tooltip>
                   <TooltipTrigger asChild>
                     <span
-                      className="text-state-planned flex items-center gap-1 px-1 text-[11px]"
+                      className="text-state-planned flex items-center gap-1 px-1 text-xs"
                       data-testid="canvas-diagnostics"
                     >
                       <TriangleAlert className="size-3.5" aria-hidden="true" />
@@ -2062,7 +2062,7 @@ function ArchitectureCanvasInner({
             {graph.isRelayouting && (
               <Panel position="top-center" className="!m-2">
                 <span
-                  className="border-border bg-card/90 text-muted-foreground rounded-md border px-2 py-1 text-[11px]"
+                  className="border-border bg-card/90 text-muted-foreground rounded-md border px-2 py-1 text-xs"
                   role="status"
                   data-testid="canvas-layouting"
                 >

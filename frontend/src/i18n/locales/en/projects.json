@@ -12,6 +12,8 @@
     "title": "No projects reported yet"
   },
   "item": {
+    "awaitingReview_one": "{{count}} proposal awaits you",
+    "awaitingReview_other": "{{count}} proposals await you",
     "lastReported": "last reported",
     "noCurrentRun": "no current run",
     "openLabel": "Open project {{projectId}}"

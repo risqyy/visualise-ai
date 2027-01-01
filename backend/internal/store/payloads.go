@@ -83,6 +83,8 @@ func EventTypes() []string {
 		TypeWorkScopeReported,
 		TypeViewSaved,
 		TypeViewRemoved,
+		TypeProposalSaved,
+		TypeProposalRemoved,
 	}
 }
 

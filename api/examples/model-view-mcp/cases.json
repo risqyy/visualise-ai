@@ -20,6 +20,12 @@
           "visualise_view_get",
           "visualise_view_put",
           "visualise_view_remove",
+          "visualise_proposals_list",
+          "visualise_proposal_get",
+          "visualise_proposal_put",
+          "visualise_proposal_remove",
+          "visualise_proposal_feedback_read",
+          "visualise_proposal_feedback_reply",
           "visualise_view_render"
         ],
         "viewKinds": [
@@ -183,6 +189,7 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": null,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
@@ -217,6 +224,7 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": null,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
@@ -254,6 +262,7 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": null,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
@@ -298,6 +307,7 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": null,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
@@ -409,6 +419,7 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": 1,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
@@ -439,11 +450,454 @@
         "receivedAt": "2026-09-14T10:00:01Z",
         "duplicate": false,
         "viewRevision": 2,
+        "proposalRevision": null,
         "runId": "run-001",
         "agentId": "agent-root",
         "affected": {
           "componentIds": [],
           "relationshipIds": []
+        }
+      }
+    },
+    {
+      "tool": "visualise_proposals_list",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "limit": 50
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 12,
+        "items": [
+          {
+            "proposalId": "split-orders-storage",
+            "title": "Split order storage",
+            "operationCount": 2,
+            "annotationCount": 1,
+            "proposalRevision": 1,
+            "baseModelRevision": 3,
+            "runId": "run-001",
+            "agentId": "agent-root",
+            "reportedAt": "2026-09-14T10:00:00Z",
+            "diagramCount": 1,
+            "reviewStatus": "changes_requested",
+            "openThreadCount": 1
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "tool": "visualise_proposal_get",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "proposalId": "split-orders-storage"
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 4,
+        "projectPosition": 12,
+        "proposal": {
+          "proposalId": "split-orders-storage",
+          "title": "Split order storage",
+          "summary": "Move the order archive out of the operational database.",
+          "operations": [
+            {
+              "op": "component.add",
+              "component": {
+                "componentId": "orders-archive",
+                "name": "Orders Archive",
+                "kind": "datastore",
+                "parentComponentId": null
+              }
+            },
+            {
+              "op": "relationship.add",
+              "relationship": {
+                "relationshipId": "archives-orders",
+                "sourceComponentId": "orders-api",
+                "targetComponentId": "orders-archive",
+                "kind": "data"
+              }
+            }
+          ],
+          "annotations": [
+            {
+              "target": {
+                "type": "component",
+                "id": "orders-db"
+              },
+              "note": "Retention shrinks to 90 days; the schema stays."
+            }
+          ],
+          "diagrams": [
+            {
+              "diagramId": "storage-classes",
+              "title": "Order storage",
+              "kind": "class",
+              "description": "Split between operational and archived orders.",
+              "classes": [
+                {
+                  "classId": "order-store",
+                  "name": "OrderStore",
+                  "kind": "interface",
+                  "componentId": "orders-api",
+                  "change": "modify",
+                  "attributes": [],
+                  "methods": [
+                    {
+                      "memberId": "find",
+                      "name": "find",
+                      "parameters": [
+                        {
+                          "name": "id",
+                          "type": "OrderId"
+                        }
+                      ],
+                      "returns": "Order | null",
+                      "visibility": "public",
+                      "change": "modify",
+                      "previous": "find(id: string): Order"
+                    }
+                  ]
+                },
+                {
+                  "classId": "archive-store",
+                  "name": "ArchiveStore",
+                  "kind": "class",
+                  "stereotype": "repository",
+                  "package": "orders.storage",
+                  "componentId": "orders-archive",
+                  "change": "add",
+                  "attributes": [
+                    {
+                      "memberId": "client",
+                      "name": "client",
+                      "type": "BlobClient",
+                      "visibility": "private",
+                      "change": "add"
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "memberId": "archive",
+                      "name": "archive",
+                      "parameters": [
+                        {
+                          "name": "order",
+                          "type": "Order"
+                        }
+                      ],
+                      "returns": "void",
+                      "visibility": "public",
+                      "change": "add"
+                    }
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "relationId": "archive-implements",
+                  "sourceClassId": "archive-store",
+                  "targetClassId": "order-store",
+                  "kind": "realization",
+                  "change": "add"
+                }
+              ]
+            }
+          ]
+        },
+        "proposalRevision": 1,
+        "baseModelRevision": 3,
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "reportedAt": "2026-09-14T10:00:00Z",
+        "conflicts": [
+          {
+            "pointer": "/operations/0",
+            "code": "element_exists",
+            "message": "component \"orders-archive\" exists"
+          }
+        ],
+        "reviewStatus": "changes_requested",
+        "openThreadCount": 1
+      }
+    },
+    {
+      "tool": "visualise_proposal_put",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "parentAgentId": null,
+        "clientEventId": "00000000-0000-4000-8000-000000000001",
+        "occurredAt": "2026-09-14T10:00:00Z",
+        "expectedModelRevision": 3,
+        "expectedProposalRevision": 0,
+        "proposal": {
+          "proposalId": "split-orders-storage",
+          "title": "Split order storage",
+          "summary": "Move the order archive out of the operational database.",
+          "operations": [
+            {
+              "op": "component.add",
+              "component": {
+                "componentId": "orders-archive",
+                "name": "Orders Archive",
+                "kind": "datastore",
+                "parentComponentId": null
+              }
+            },
+            {
+              "op": "relationship.add",
+              "relationship": {
+                "relationshipId": "archives-orders",
+                "sourceComponentId": "orders-api",
+                "targetComponentId": "orders-archive",
+                "kind": "data"
+              }
+            }
+          ],
+          "annotations": [
+            {
+              "target": {
+                "type": "component",
+                "id": "orders-db"
+              },
+              "note": "Retention shrinks to 90 days; the schema stays."
+            }
+          ],
+          "diagrams": [
+            {
+              "diagramId": "storage-classes",
+              "title": "Order storage",
+              "kind": "class",
+              "description": "Split between operational and archived orders.",
+              "classes": [
+                {
+                  "classId": "order-store",
+                  "name": "OrderStore",
+                  "kind": "interface",
+                  "componentId": "orders-api",
+                  "change": "modify",
+                  "attributes": [],
+                  "methods": [
+                    {
+                      "memberId": "find",
+                      "name": "find",
+                      "parameters": [
+                        {
+                          "name": "id",
+                          "type": "OrderId"
+                        }
+                      ],
+                      "returns": "Order | null",
+                      "visibility": "public",
+                      "change": "modify",
+                      "previous": "find(id: string): Order"
+                    }
+                  ]
+                },
+                {
+                  "classId": "archive-store",
+                  "name": "ArchiveStore",
+                  "kind": "class",
+                  "stereotype": "repository",
+                  "package": "orders.storage",
+                  "componentId": "orders-archive",
+                  "change": "add",
+                  "attributes": [
+                    {
+                      "memberId": "client",
+                      "name": "client",
+                      "type": "BlobClient",
+                      "visibility": "private",
+                      "change": "add"
+                    }
+                  ],
+                  "methods": [
+                    {
+                      "memberId": "archive",
+                      "name": "archive",
+                      "parameters": [
+                        {
+                          "name": "order",
+                          "type": "Order"
+                        }
+                      ],
+                      "returns": "void",
+                      "visibility": "public",
+                      "change": "add"
+                    }
+                  ]
+                }
+              ],
+              "relations": [
+                {
+                  "relationId": "archive-implements",
+                  "sourceClassId": "archive-store",
+                  "targetClassId": "order-store",
+                  "kind": "realization",
+                  "change": "add"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 12,
+        "clientEventId": "00000000-0000-4000-8000-000000000001",
+        "serverEventId": "00000000-0000-4000-8000-000000000099",
+        "receivedAt": "2026-09-14T10:00:01Z",
+        "duplicate": false,
+        "viewRevision": null,
+        "proposalRevision": 1,
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "affected": {
+          "componentIds": [],
+          "relationshipIds": []
+        }
+      }
+    },
+    {
+      "tool": "visualise_proposal_remove",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "parentAgentId": null,
+        "clientEventId": "00000000-0000-4000-8000-000000000001",
+        "occurredAt": "2026-09-14T10:00:00Z",
+        "expectedProposalRevision": 1,
+        "proposalId": "split-orders-storage"
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 12,
+        "clientEventId": "00000000-0000-4000-8000-000000000001",
+        "serverEventId": "00000000-0000-4000-8000-000000000099",
+        "receivedAt": "2026-09-14T10:00:01Z",
+        "duplicate": false,
+        "viewRevision": null,
+        "proposalRevision": 2,
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "affected": {
+          "componentIds": [],
+          "relationshipIds": []
+        }
+      }
+    },
+    {
+      "tool": "visualise_proposal_feedback_read",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "proposalId": "split-orders-storage",
+        "afterReview": 0,
+        "waitSeconds": 30
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 12,
+        "proposalId": "split-orders-storage",
+        "proposalRevision": 1,
+        "feedbackRevision": 2,
+        "reviewStatus": "changes_requested",
+        "latestReview": {
+          "reviewId": "00000000-0000-4000-8000-0000000000c1",
+          "number": 1,
+          "proposalRevision": 1,
+          "decision": "changes_requested",
+          "note": "Please justify the nullable lookup.",
+          "createdAt": "2026-09-14T10:06:00Z"
+        },
+        "items": [
+          {
+            "threadId": "00000000-0000-4000-8000-0000000000a1",
+            "anchor": {
+              "type": "member",
+              "diagramId": "storage-classes",
+              "classId": "order-store",
+              "memberId": "find"
+            },
+            "anchorMissing": false,
+            "proposalRevision": 1,
+            "status": "open",
+            "messages": [
+              {
+                "messageId": "00000000-0000-4000-8000-0000000000b1",
+                "author": "user",
+                "runId": null,
+                "agentId": null,
+                "body": "Why nullable instead of an error?",
+                "createdAt": "2026-09-14T10:05:00Z"
+              }
+            ]
+          }
+        ],
+        "nextCursor": null
+      }
+    },
+    {
+      "tool": "visualise_proposal_feedback_reply",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "proposalId": "split-orders-storage",
+        "threadId": "00000000-0000-4000-8000-0000000000a1",
+        "messageId": "00000000-0000-4000-8000-0000000000b2",
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "body": "Missing orders are expected after archiving; documented in revision 2.",
+        "addressed": true
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 12,
+        "proposalId": "split-orders-storage",
+        "feedbackRevision": 3,
+        "thread": {
+          "threadId": "00000000-0000-4000-8000-0000000000a1",
+          "anchor": {
+            "type": "member",
+            "diagramId": "storage-classes",
+            "classId": "order-store",
+            "memberId": "find"
+          },
+          "anchorMissing": false,
+          "proposalRevision": 1,
+          "status": "addressed",
+          "messages": [
+            {
+              "messageId": "00000000-0000-4000-8000-0000000000b1",
+              "author": "user",
+              "runId": null,
+              "agentId": null,
+              "body": "Why nullable instead of an error?",
+              "createdAt": "2026-09-14T10:05:00Z"
+            },
+            {
+              "messageId": "00000000-0000-4000-8000-0000000000b2",
+              "author": "agent",
+              "runId": "run-001",
+              "agentId": "agent-root",
+              "body": "Missing orders are expected after archiving; documented in revision 2.",
+              "createdAt": "2026-09-14T10:10:00Z"
+            }
+          ]
         }
       }
     },
@@ -976,6 +1430,141 @@
           ]
         }
       }
+    },
+    {
+      "reason": "a proposal must change or annotate something",
+      "schema": "#/$defs/Proposal",
+      "value": {
+        "proposalId": "split-orders-storage",
+        "title": "Split order storage",
+        "summary": "Move the order archive out of the operational database.",
+        "operations": [],
+        "annotations": [],
+        "diagrams": []
+      }
+    },
+    {
+      "reason": "a proposal cannot carry an approval state",
+      "schema": "#/$defs/Proposal",
+      "value": {
+        "proposalId": "split-orders-storage",
+        "title": "Split order storage",
+        "summary": "Move the order archive out of the operational database.",
+        "operations": [
+          {
+            "op": "component.add",
+            "component": {
+              "componentId": "orders-archive",
+              "name": "Orders Archive",
+              "kind": "datastore",
+              "parentComponentId": null
+            }
+          },
+          {
+            "op": "relationship.add",
+            "relationship": {
+              "relationshipId": "archives-orders",
+              "sourceComponentId": "orders-api",
+              "targetComponentId": "orders-archive",
+              "kind": "data"
+            }
+          }
+        ],
+        "annotations": [
+          {
+            "target": {
+              "type": "component",
+              "id": "orders-db"
+            },
+            "note": "Retention shrinks to 90 days; the schema stays."
+          }
+        ],
+        "approved": true,
+        "diagrams": [
+          {
+            "diagramId": "storage-classes",
+            "title": "Order storage",
+            "kind": "class",
+            "description": "Split between operational and archived orders.",
+            "classes": [
+              {
+                "classId": "order-store",
+                "name": "OrderStore",
+                "kind": "interface",
+                "componentId": "orders-api",
+                "change": "modify",
+                "attributes": [],
+                "methods": [
+                  {
+                    "memberId": "find",
+                    "name": "find",
+                    "parameters": [
+                      {
+                        "name": "id",
+                        "type": "OrderId"
+                      }
+                    ],
+                    "returns": "Order | null",
+                    "visibility": "public",
+                    "change": "modify",
+                    "previous": "find(id: string): Order"
+                  }
+                ]
+              },
+              {
+                "classId": "archive-store",
+                "name": "ArchiveStore",
+                "kind": "class",
+                "stereotype": "repository",
+                "package": "orders.storage",
+                "componentId": "orders-archive",
+                "change": "add",
+                "attributes": [
+                  {
+                    "memberId": "client",
+                    "name": "client",
+                    "type": "BlobClient",
+                    "visibility": "private",
+                    "change": "add"
+                  }
+                ],
+                "methods": [
+                  {
+                    "memberId": "archive",
+                    "name": "archive",
+                    "parameters": [
+                      {
+                        "name": "order",
+                        "type": "Order"
+                      }
+                    ],
+                    "returns": "void",
+                    "visibility": "public",
+                    "change": "add"
+                  }
+                ]
+              }
+            ],
+            "relations": [
+              {
+                "relationId": "archive-implements",
+                "sourceClassId": "archive-store",
+                "targetClassId": "order-store",
+                "kind": "realization",
+                "change": "add"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "reason": "a member comment names its class and diagram",
+      "schema": "#/$defs/FeedbackAnchor",
+      "value": {
+        "type": "member",
+        "memberId": "find"
+      }
     }
   ],
   "errors": [
@@ -1015,6 +1604,16 @@
       "code": "stale_cursor",
       "message": "The context changed after the first page.",
       "fields": []
+    },
+    {
+      "code": "proposal_not_found",
+      "message": "The proposal does not exist or was removed.",
+      "fields": [
+        {
+          "pointer": "/proposalId",
+          "message": "List proposals to find a current ID."
+        }
+      ]
     }
   ]
 }

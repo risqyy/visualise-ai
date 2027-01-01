@@ -146,9 +146,10 @@ not merely ignored: `type` is an enumeration, every payload schema is closed,
 and the request body is a discriminated `oneOf` union. There is no field for
 embedding terminal output.
 
-The six command types with `schemaVersion: "2.0"` are
+The eight command types with `schemaVersion: "2.0"` are
 `model.mutation_applied`, `context.opened`, `work.reported`,
-`work.scope_reported`, `view.saved`, and `view.removed`. MCP inputs use
+`work.scope_reported`, `view.saved`, `view.removed`, `proposal.saved`, and
+`proposal.removed`. MCP inputs use
 `contractVersion: "2.0.0"` instead of an event envelope. A model change does not
 prove that repository code changed. Scope and work steps are explicitly
 reported; connections, silence, and the time of day do not create activity.

@@ -138,6 +138,8 @@ export const EVENT_TYPE_LABEL_KEY: Record<EventType, InspectorKey> = {
   'work.scope_reported': 'eventType.workScopeReported',
   'view.saved': 'eventType.viewSaved',
   'view.removed': 'eventType.viewRemoved',
+  'proposal.saved': 'eventType.proposalSaved',
+  'proposal.removed': 'eventType.proposalRemoved',
   'architecture.snapshot_published': 'eventType.architectureSnapshotPublished',
   'component.change_planned': 'eventType.componentChangePlanned',
   'component.change_applied': 'eventType.componentChangeApplied',

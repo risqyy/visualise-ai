@@ -1,0 +1,124 @@
+{
+  "anchor": {
+    "proposal": "Entire proposal",
+    "component": "Component",
+    "relationship": "Relationship",
+    "diagram": "Class diagram",
+    "class": "Class",
+    "member": "Attribute or method",
+    "relation": "Class relation"
+  },
+  "architecture": {
+    "affected": "Affected part",
+    "scope": "Architecture scope",
+    "whole": "Whole architecture",
+    "emptyTitle": "No architecture and no architecture changes reported"
+  },
+  "change": {
+    "add": "new",
+    "modify": "changed",
+    "remove": "removed"
+  },
+  "classKind": {
+    "abstract_class": "abstract",
+    "interface": "interface",
+    "enum": "enumeration",
+    "record": "record"
+  },
+  "comments": {
+    "pane": "Comments",
+    "new": "Comment on this point",
+    "send": "Comment",
+    "reply": "Reply",
+    "resolve": "Resolve",
+    "reopen": "Reopen",
+    "previously": "previously:",
+    "you": "You",
+    "filter": "Filter comments",
+    "here_one": "This point ({{count}})",
+    "here_other": "This point ({{count}})",
+    "all_one": "All ({{count}})",
+    "all_other": "All ({{count}})",
+    "empty": "No comments yet. Pick a point and write what is unclear or should be different.",
+    "openCount_one": "{{count}} open comment",
+    "openCount_other": "{{count}} open comments",
+    "anchorMissing": "This point no longer exists in the current revision",
+    "outdated": "The proposal has been revised in the meantime. Your text is kept; check the new revision and send it again."
+  },
+  "diagram": {
+    "canvasLabel": "Class diagram {{title}}",
+    "commentWhole": "Comment on the whole diagram",
+    "fit": "Fit diagram",
+    "legend": "Change marks",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
+  },
+  "empty": {
+    "title": "No proposals yet",
+    "description": "An agent creates proposals with the MCP tool visualise_proposal_put. They appear here without changing the architecture model."
+  },
+  "header": {
+    "cockpit": "Open cockpit",
+    "label": "Context",
+    "pageTitle": "Proposals {{projectId}} — Visualise AI",
+    "project": "Switch project",
+    "projects": "Projects",
+    "title": "Proposals"
+  },
+  "nav": {
+    "label": "Proposals and their parts",
+    "loadMore": "Load more",
+    "sections": "Parts of the proposal",
+    "title": "Proposals"
+  },
+  "notApplied": "Proposal – the architecture model stays unchanged",
+  "overview": {
+    "agent": "Agent",
+    "baseRevision": "Base model revision",
+    "baseRevisionOutdated": "{{base}} (model is at {{current}})",
+    "change": "Change",
+    "conflicting": "No longer fits the current model",
+    "conflictsDescription": "The model has changed since this was proposed. These operations are not drawn in the architecture.",
+    "conflictsTitle": "Parts of the proposal no longer fit",
+    "details": "Reason and details",
+    "element": "Element",
+    "noOperations": "This proposal changes no components or relationships.",
+    "operations": "Proposed architecture changes",
+    "reportedAt": "Reported",
+    "reviews": "Previous decisions",
+    "revision": "Revision",
+    "summary": "Summary"
+  },
+  "relationKind": {
+    "inheritance": "extends",
+    "realization": "implements",
+    "composition": "composed of",
+    "aggregation": "contains",
+    "association": "knows",
+    "dependency": "uses"
+  },
+  "review": {
+    "accept": "Accept",
+    "note": "Note on the decision (optional)",
+    "reject": "Reject",
+    "requestChanges": "Request changes",
+    "title": "Send a decision to the AI"
+  },
+  "reviewStatus": {
+    "pending": "Awaits you",
+    "changes_requested": "Changes requested",
+    "accepted": "Accepted",
+    "rejected": "Rejected"
+  },
+  "revision": "Revision {{revision}}",
+  "section": {
+    "architecture": "Architecture",
+    "label": "Proposal content",
+    "overview": "Overview"
+  },
+  "threadStatus": {
+    "open": "Waiting for the AI",
+    "addressed": "Answered by the AI",
+    "resolved": "Resolved"
+  }
+}

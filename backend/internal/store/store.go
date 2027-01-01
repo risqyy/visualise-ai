@@ -42,17 +42,18 @@ type Envelope struct {
 // had already been accepted under the same clientEventId with identical
 // content; the originally assigned position is repeated unchanged.
 type Result struct {
-	RunID         string      `json:"runId"`
-	AgentID       string      `json:"agentId"`
-	ModelRevision int64       `json:"modelRevision"`
-	ViewRevision  *int64      `json:"viewRevision"`
-	Affected      AffectedIDs `json:"affected"`
-	ProjectID     string      `json:"projectId"`
-	Position      int64       `json:"projectPosition"`
-	ServerEventID string      `json:"serverEventId"`
-	ClientEventID string      `json:"clientEventId"`
-	Duplicate     bool        `json:"duplicate"`
-	ReceivedAt    time.Time   `json:"receivedAt"`
+	RunID            string      `json:"runId"`
+	AgentID          string      `json:"agentId"`
+	ModelRevision    int64       `json:"modelRevision"`
+	ViewRevision     *int64      `json:"viewRevision"`
+	ProposalRevision *int64      `json:"proposalRevision"`
+	Affected         AffectedIDs `json:"affected"`
+	ProjectID        string      `json:"projectId"`
+	Position         int64       `json:"projectPosition"`
+	ServerEventID    string      `json:"serverEventId"`
+	ClientEventID    string      `json:"clientEventId"`
+	Duplicate        bool        `json:"duplicate"`
+	ReceivedAt       time.Time   `json:"receivedAt"`
 	// Payload is the canonical form that was stored. Publishing this rather
 	// than the bytes the agent sent keeps a live SSE frame byte-identical to
 	// the same event replayed from the log, which would otherwise differ in
@@ -217,6 +218,11 @@ func (s *Store) AppendGuarded(ctx context.Context, env Envelope, guard Guard) (R
 			return err
 		}
 
+		proposalRevision, err := prepareProposalWrite(tx, env, project)
+		if err != nil {
+			return err
+		}
+
 		before, modelWrite, err := prepareModelWrite(tx, env, project)
 		if err != nil {
 			return err
@@ -269,6 +275,7 @@ func (s *Store) AppendGuarded(ctx context.Context, env Envelope, guard Guard) (R
 		result.AgentID = env.AgentID
 		result.ModelRevision = project.ModelRevision
 		result.ViewRevision = viewRevision
+		result.ProposalRevision = proposalRevision
 		result.Affected, err = workAffected(tx, env)
 		if err != nil {
 			return err

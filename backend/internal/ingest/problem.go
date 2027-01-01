@@ -13,15 +13,16 @@ import (
 // for a plain Problem and populated for a ValidationProblem, which the contract
 // defines as a Problem plus that array.
 type Problem struct {
-	CurrentViewRevision  *int64       `json:"currentViewRevision,omitempty"`
-	CurrentModelRevision *int64       `json:"currentModelRevision,omitempty"`
-	Type                 string       `json:"type"`
-	Title                string       `json:"title"`
-	Status               int          `json:"status"`
-	Detail               string       `json:"detail"`
-	Code                 string       `json:"code"`
-	Instance             string       `json:"instance,omitempty"`
-	Errors               []FieldError `json:"errors,omitempty"`
+	CurrentViewRevision     *int64       `json:"currentViewRevision,omitempty"`
+	CurrentProposalRevision *int64       `json:"currentProposalRevision,omitempty"`
+	CurrentModelRevision    *int64       `json:"currentModelRevision,omitempty"`
+	Type                    string       `json:"type"`
+	Title                   string       `json:"title"`
+	Status                  int          `json:"status"`
+	Detail                  string       `json:"detail"`
+	Code                    string       `json:"code"`
+	Instance                string       `json:"instance,omitempty"`
+	Errors                  []FieldError `json:"errors,omitempty"`
 }
 
 // problemContentType is the media type RFC 9457 prescribes.

@@ -483,6 +483,8 @@ func TestEveryCatalogueTypeIsProjected(t *testing.T) {
 		{TypeWorkScopeReported, `{"scope":{"componentIds":[],"relationshipIds":[]}}`},
 		{TypeViewSaved, `{"expectedModelRevision":4,"expectedViewRevision":0,"view":{"viewId":"all-view","name":"All","kind":"architecture","selection":{"mode":"all"},"orientation":"top-down","collapsedComponentIds":[]}}`},
 		{TypeViewRemoved, `{"expectedViewRevision":1,"viewId":"all-view"}`},
+		{TypeProposalSaved, `{"expectedModelRevision":4,"expectedProposalRevision":0,"proposal":{"proposalId":"add-cache","title":"Add a cache","summary":"Cache reads.","operations":[{"op":"component.add","component":{"componentId":"proposed-cache","name":"Cache","kind":"datastore","parentComponentId":null}}],"annotations":[],"diagrams":[]}}`},
+		{TypeProposalRemoved, `{"expectedProposalRevision":1,"proposalId":"add-cache"}`},
 	} {
 		env := s.event("mcp-worker", subagent, command.kind, command.payload)
 		env.SchemaVersion = "2.0"
@@ -503,8 +505,8 @@ func TestEveryCatalogueTypeIsProjected(t *testing.T) {
 	}
 
 	catalogue := EventTypes()
-	if len(catalogue) != 26 {
-		t.Fatalf("the catalogue has %d types, want 26", len(catalogue))
+	if len(catalogue) != 28 {
+		t.Fatalf("the catalogue has %d types, want 28", len(catalogue))
 	}
 	for _, evType := range catalogue {
 		if !stored[evType] {

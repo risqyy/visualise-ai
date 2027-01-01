@@ -114,12 +114,13 @@ func run() error {
 		return err
 	}
 	router := httpapi.New(httpapi.Options{
-		MCP:     mcpHandler,
-		Logger:  logger,
-		Health:  checker,
-		Version: version,
-		Ingest:  ingestHandler,
-		Read:    readapi.New(db),
+		MCP:      mcpHandler,
+		Logger:   logger,
+		Health:   checker,
+		Version:  version,
+		Ingest:   ingestHandler,
+		Read:     readapi.New(db),
+		Feedback: store.New(db),
 		Stream: sse.NewHandler(sse.HandlerOptions{
 			Broker: broker,
 			Reader: sse.NewEventReader(db),

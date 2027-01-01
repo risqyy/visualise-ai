@@ -70,8 +70,8 @@ test('reduced motion stops the connection spinner and real tooltip portal while 
       expect((await motionStyle(icon)).animation).toBe('spin')
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await expectStatic(icon)
-      const projects = page.getByRole('banner').getByRole('link', { name: language === 'de' ? 'Projekte' : 'Projects', exact: true })
-      await projects.focus()
+      const proposals = page.getByRole('banner').getByTestId('open-proposals')
+      await proposals.focus()
       await page.keyboard.press('Tab')
       await expect(badge).toBeFocused()
       await expect(badge).toHaveAttribute('aria-describedby', /\S+/)
@@ -107,7 +107,7 @@ test('reduced motion stops the connection spinner and real tooltip portal while 
     expect((await motionStyle(page.getByTestId(`language-option-${language}`))).transition.split(',').some((duration) => Number.parseFloat(duration) > 0)).toBe(true)
     // Open the same real portal with ordinary motion to prove it is animated
     // normally, rather than passing because no animated element was rendered.
-    await page.getByRole('banner').getByRole('link', { name: language === 'de' ? 'Projekte' : 'Projects', exact: true }).focus()
+    await page.getByRole('banner').getByTestId('open-proposals').focus()
     await page.keyboard.press('Tab')
     const restoredBadge = page.getByTestId('live-connection-state')
     await expect(restoredBadge).toBeFocused()

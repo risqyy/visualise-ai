@@ -16,6 +16,7 @@ import (
 	"github.com/risqyy/visualise-ai/backend/internal/ingest"
 	"github.com/risqyy/visualise-ai/backend/internal/readapi"
 	"github.com/risqyy/visualise-ai/backend/internal/sse"
+	"github.com/risqyy/visualise-ai/backend/internal/store"
 )
 
 // APIPrefix is the single versioned prefix Nginx proxies to the backend.
@@ -33,7 +34,9 @@ type Options struct {
 	Ingest *ingest.Handler
 	// Read serves the project scoped read models. A nil value leaves the read
 	// routes unmounted, which keeps the probe-only router usable in tests.
-	Read *readapi.Service
+	// Feedback stores what the user says about proposals. Nil leaves its routes out.
+	Feedback *store.Store
+	Read     *readapi.Service
 	// Stream serves the project SSE endpoint. Nil leaves the route
 	// unregistered, so a router without a broker stays usable in tests.
 	Stream *sse.Handler
@@ -58,6 +61,7 @@ func New(opts Options) *gin.Engine {
 
 	registerIngestRoutes(engine, opts.Ingest)
 	registerRead(engine, opts.Read, opts.Logger)
+	registerFeedback(engine, opts.Feedback, opts.Logger)
 	registerStream(engine, opts.Stream)
 	if opts.MCP != nil {
 		engine.Any("/mcp", gin.WrapH(opts.MCP))

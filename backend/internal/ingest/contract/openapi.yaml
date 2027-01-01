@@ -97,6 +97,10 @@ tags:
       Project scoped HTTP snapshots the cockpit renders from: projects, the applied
       architecture, runs, agents, plans and component evidence. Answered from the normalised
       projections, never from the event log.
+  - name: Proposal feedback
+    description: |
+      The only user-written data: comments on proposals and decisions about them. Agents read
+      it through MCP. It never changes the applied model.
   - name: Operations
     description: |
       Container probes for the internal Go backend. Not exposed through the Nginx frontend.
@@ -829,6 +833,235 @@ paths:
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposals:
+    get:
+      operationId: listProposals
+      summary: List architecture proposals
+      description: Proposals are stored beside the applied model. Pages bind projectPosition; restart on stale_cursor.
+      tags: [Read models]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: One consistent page of proposals.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalsListResult' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/ProjectNotFound' }
+        '409':
+          description: The cursor snapshot changed; restart pagination.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal:
+    get:
+      operationId: getProposal
+      summary: Read one architecture proposal
+      description: Returns the stored change set and the parts that no longer fit the current model. Reading or storing a proposal never changes the applied model.
+      tags: [Read models]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+        - name: proposalId
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Identifier' }
+      responses:
+        '200':
+          description: The proposal and its current conflicts.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalGetResult' }
+        '404':
+          description: The project or proposal does not exist, or the proposal was removed.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal-feedback:
+    get:
+      operationId: getProposalFeedback
+      summary: Read comments and decisions on one proposal
+      description: User feedback is stored beside the agent event log and never changes the proposal or the applied model.
+      tags: [Proposal feedback]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+        - name: proposalId
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Identifier' }
+      responses:
+        '200':
+          description: All threads and reviews of the proposal.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalFeedback' }
+        '404':
+          description: The project or proposal does not exist.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal-feedback/threads:
+    post:
+      operationId: createFeedbackThread
+      summary: Comment on one point of a proposal
+      description: Opens a thread for the agent.
+      tags: [Proposal feedback]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MV_ThreadCreateRequest' }
+      responses:
+        '200':
+          description: The feedback after this request. A retry with the same ID returns the same state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalFeedback' }
+        '400':
+          description: The request is malformed or exceeds a limit.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: The proposal or thread does not exist.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The proposal revision moved on, or the ID was used with different content.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: The body is not application/json.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal-feedback/messages:
+    post:
+      operationId: createFeedbackMessage
+      summary: Answer in a thread as the user
+      description: A user message reopens the thread for the agent.
+      tags: [Proposal feedback]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MV_ThreadMessageRequest' }
+      responses:
+        '200':
+          description: The feedback after this request. A retry with the same ID returns the same state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalFeedback' }
+        '400':
+          description: The request is malformed or exceeds a limit.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: The proposal or thread does not exist.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The proposal revision moved on, or the ID was used with different content.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: The body is not application/json.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal-feedback/status:
+    post:
+      operationId: setFeedbackThreadStatus
+      summary: Resolve or reopen a thread
+      description: Only the user resolves threads.
+      tags: [Proposal feedback]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MV_ThreadStatusRequest' }
+      responses:
+        '200':
+          description: The feedback after this request. A retry with the same ID returns the same state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalFeedback' }
+        '400':
+          description: The request is malformed or exceeds a limit.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: The proposal or thread does not exist.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The proposal revision moved on, or the ID was used with different content.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: The body is not application/json.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+  /api/v1/projects/{projectId}/proposal-feedback/reviews:
+    post:
+      operationId: createProposalReview
+      summary: Send a decision back to the agent
+      description: Binds to one proposal revision and wakes a waiting agent. Nothing is applied.
+      tags: [Proposal feedback]
+      parameters:
+        - $ref: '#/components/parameters/ProjectIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MV_ReviewCreateRequest' }
+      responses:
+        '200':
+          description: The feedback after this request. A retry with the same ID returns the same state.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MV_ProposalFeedback' }
+        '400':
+          description: The request is malformed or exceeds a limit.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '404':
+          description: The proposal or thread does not exist.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '409':
+          description: The proposal revision moved on, or the ID was used with different content.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
+        '415':
+          description: The body is not application/json.
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/Problem' }
 
 components:
 
@@ -1261,6 +1494,8 @@ components:
         - retraction.issued
         - run.finished
         - model.mutation_applied
+        - proposal.removed
+        - proposal.saved
         - view.removed
         - view.saved
         - work.scope_reported
@@ -2272,6 +2507,8 @@ components:
         - $ref: '#/components/schemas/RetractionIssuedEvent'
         - $ref: '#/components/schemas/RunFinishedEvent'
         - $ref: '#/components/schemas/ModelMutationAppliedEvent'
+        - $ref: '#/components/schemas/ProposalRemovedEvent'
+        - $ref: '#/components/schemas/ProposalSavedEvent'
         - $ref: '#/components/schemas/ViewRemovedEvent'
         - $ref: '#/components/schemas/ViewSavedEvent'
         - $ref: '#/components/schemas/WorkScopeReportedEvent'
@@ -2301,6 +2538,8 @@ components:
           retraction.issued: '#/components/schemas/RetractionIssuedEvent'
           run.finished: '#/components/schemas/RunFinishedEvent'
           model.mutation_applied: '#/components/schemas/ModelMutationAppliedEvent'
+          proposal.removed: '#/components/schemas/ProposalRemovedEvent'
+          proposal.saved: '#/components/schemas/ProposalSavedEvent'
           view.removed: '#/components/schemas/ViewRemovedEvent'
           view.saved: '#/components/schemas/ViewSavedEvent'
           work.scope_reported: '#/components/schemas/WorkScopeReportedEvent'
@@ -2642,6 +2881,8 @@ components:
         - $ref: '#/components/schemas/StreamedRetractionIssuedEvent'
         - $ref: '#/components/schemas/StreamedRunFinishedEvent'
         - $ref: '#/components/schemas/StreamedModelMutationAppliedEvent'
+        - $ref: '#/components/schemas/StreamedProposalRemovedEvent'
+        - $ref: '#/components/schemas/StreamedProposalSavedEvent'
         - $ref: '#/components/schemas/StreamedViewRemovedEvent'
         - $ref: '#/components/schemas/StreamedViewSavedEvent'
         - $ref: '#/components/schemas/StreamedWorkScopeReportedEvent'
@@ -2671,6 +2912,8 @@ components:
           retraction.issued: '#/components/schemas/StreamedRetractionIssuedEvent'
           run.finished: '#/components/schemas/StreamedRunFinishedEvent'
           model.mutation_applied: '#/components/schemas/StreamedModelMutationAppliedEvent'
+          proposal.removed: '#/components/schemas/StreamedProposalRemovedEvent'
+          proposal.saved: '#/components/schemas/StreamedProposalSavedEvent'
           view.removed: '#/components/schemas/StreamedViewRemovedEvent'
           view.saved: '#/components/schemas/StreamedViewSavedEvent'
           work.scope_reported: '#/components/schemas/StreamedWorkScopeReportedEvent'
@@ -2734,6 +2977,10 @@ components:
           items:
             $ref: '#/components/schemas/ValidationError'
         currentViewRevision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        currentProposalRevision:
           type: integer
           minimum: 0
           maximum: 9007199254740991
@@ -2814,6 +3061,10 @@ components:
         with codes `invalid_field`, `unsupported_event_type` or `unsupported_schema_version`.
       properties:
         currentViewRevision:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        currentProposalRevision:
           type: integer
           minimum: 0
           maximum: 9007199254740991
@@ -2925,12 +3176,17 @@ components:
           oneOf:
             - $ref: '#/components/schemas/RunId'
             - type: 'null'
+        awaitingReviewCount:
+          type: integer
+          description: Proposals whose current revision has no user decision yet.
+          minimum: 0
       required:
         - projectId
         - firstSeenAt
         - lastEventAt
         - lastPosition
         - currentRunId
+        - awaitingReviewCount
       additionalProperties: false
 
     ProjectCounts:
@@ -2988,6 +3244,10 @@ components:
             - type: 'null'
         counts:
           $ref: '#/components/schemas/ProjectCounts'
+        awaitingReviewCount:
+          type: integer
+          description: Proposals whose current revision has no user decision yet.
+          minimum: 0
       required:
         - projectId
         - firstSeenAt
@@ -2995,6 +3255,7 @@ components:
         - lastPosition
         - currentRunId
         - counts
+        - awaitingReviewCount
       additionalProperties: false
 
     ProjectListResponse:
@@ -4298,6 +4559,7 @@ components:
         - receivedAt
         - duplicate
         - viewRevision
+        - proposalRevision
         - runId
         - agentId
         - affected
@@ -4312,6 +4574,10 @@ components:
         duplicate:
           type: boolean
         viewRevision:
+          oneOf:
+            - $ref: "#/components/schemas/MV_Revision"
+            - type: "null"
+        proposalRevision:
           oneOf:
             - $ref: "#/components/schemas/MV_Revision"
             - type: "null"
@@ -4940,6 +5206,838 @@ components:
           $ref: "#/components/schemas/MV_Revision"
         viewId:
           $ref: "#/components/schemas/MV_Identifier"
+    MV_Annotation:
+      description: A reported note on one applied or proposed element. It changes nothing by itself.
+      type: object
+      required:
+        - target
+        - note
+      additionalProperties: false
+      properties:
+        target:
+          $ref: "#/components/schemas/MV_Target"
+        note:
+          type: string
+          minLength: 1
+          maxLength: 4000
+    MV_ProposedChange:
+      description: How the proposal treats this part. Omitted means unchanged context.
+      enum:
+        - add
+        - modify
+        - remove
+        - unchanged
+    MV_Visibility:
+      enum:
+        - public
+        - protected
+        - private
+        - package
+    MV_ShortText:
+      type: string
+      minLength: 1
+      maxLength: 500
+    MV_NoteText:
+      type: string
+      minLength: 1
+      maxLength: 4000
+    MV_ClassAttribute:
+      description: One attribute, constant or enum literal. memberId stays stable across revisions.
+      type: object
+      required:
+        - memberId
+        - name
+      additionalProperties: false
+      properties:
+        memberId:
+          $ref: "#/components/schemas/MV_Identifier"
+        name:
+          $ref: "#/components/schemas/MV_ShortText"
+        type:
+          $ref: "#/components/schemas/MV_ShortText"
+        visibility:
+          $ref: "#/components/schemas/MV_Visibility"
+        static:
+          type: boolean
+        default:
+          $ref: "#/components/schemas/MV_ShortText"
+        description:
+          $ref: "#/components/schemas/MV_NoteText"
+        change:
+          $ref: "#/components/schemas/MV_ProposedChange"
+        previous:
+          description: The signature before a modification.
+          allOf:
+            - $ref: "#/components/schemas/MV_ShortText"
+    MV_ClassMethod:
+      description: One operation with its full signature. memberId stays stable across revisions.
+      type: object
+      required:
+        - memberId
+        - name
+      additionalProperties: false
+      properties:
+        memberId:
+          $ref: "#/components/schemas/MV_Identifier"
+        name:
+          $ref: "#/components/schemas/MV_ShortText"
+        parameters:
+          type: array
+          maxItems: 30
+          items:
+            type: object
+            required:
+              - name
+            additionalProperties: false
+            properties:
+              name:
+                $ref: "#/components/schemas/MV_ShortText"
+              type:
+                $ref: "#/components/schemas/MV_ShortText"
+        returns:
+          $ref: "#/components/schemas/MV_ShortText"
+        visibility:
+          $ref: "#/components/schemas/MV_Visibility"
+        static:
+          type: boolean
+        abstract:
+          type: boolean
+        description:
+          $ref: "#/components/schemas/MV_NoteText"
+        change:
+          $ref: "#/components/schemas/MV_ProposedChange"
+        previous:
+          description: The signature before a modification.
+          allOf:
+            - $ref: "#/components/schemas/MV_ShortText"
+    MV_DiagramClass:
+      type: object
+      required:
+        - classId
+        - name
+        - kind
+        - attributes
+        - methods
+      additionalProperties: false
+      properties:
+        classId:
+          $ref: "#/components/schemas/MV_Identifier"
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        kind:
+          enum:
+            - class
+            - abstract_class
+            - interface
+            - enum
+            - record
+        stereotype:
+          type: string
+          minLength: 1
+          maxLength: 100
+        package:
+          type: string
+          minLength: 1
+          maxLength: 200
+        componentId:
+          description: Applied or proposed component this class belongs to.
+          allOf:
+            - $ref: "#/components/schemas/MV_ComponentId"
+        description:
+          $ref: "#/components/schemas/MV_NoteText"
+        change:
+          $ref: "#/components/schemas/MV_ProposedChange"
+        attributes:
+          type: array
+          maxItems: 60
+          items:
+            $ref: "#/components/schemas/MV_ClassAttribute"
+        methods:
+          type: array
+          maxItems: 60
+          items:
+            $ref: "#/components/schemas/MV_ClassMethod"
+    MV_ClassRelation:
+      description: sourceClassId is the subclass, implementer, whole, or dependent end; targetClassId is
+        the superclass, interface, part, or dependency.
+      type: object
+      required:
+        - relationId
+        - sourceClassId
+        - targetClassId
+        - kind
+      additionalProperties: false
+      properties:
+        relationId:
+          $ref: "#/components/schemas/MV_Identifier"
+        sourceClassId:
+          $ref: "#/components/schemas/MV_Identifier"
+        targetClassId:
+          $ref: "#/components/schemas/MV_Identifier"
+        kind:
+          enum:
+            - inheritance
+            - realization
+            - composition
+            - aggregation
+            - association
+            - dependency
+        label:
+          type: string
+          minLength: 1
+          maxLength: 200
+        sourceMultiplicity:
+          type: string
+          minLength: 1
+          maxLength: 20
+        targetMultiplicity:
+          type: string
+          minLength: 1
+          maxLength: 20
+        description:
+          $ref: "#/components/schemas/MV_NoteText"
+        change:
+          $ref: "#/components/schemas/MV_ProposedChange"
+    MV_ClassDiagram:
+      description: One complete UML class diagram. IDs are unique within the diagram.
+      type: object
+      required:
+        - diagramId
+        - title
+        - kind
+        - classes
+        - relations
+      additionalProperties: false
+      properties:
+        diagramId:
+          $ref: "#/components/schemas/MV_Identifier"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        kind:
+          const: class
+        description:
+          $ref: "#/components/schemas/MV_NoteText"
+        classes:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/MV_DiagramClass"
+        relations:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/MV_ClassRelation"
+    MV_Proposal:
+      description: A complete change proposal, stored beside the applied model and never applied by the
+        server. Operations use the exact mutation vocabulary, diagrams carry full class designs, and
+        annotations describe general changes that leave the structure alone. At least one of the three
+        must be present.
+      type: object
+      required:
+        - proposalId
+        - title
+        - summary
+        - operations
+        - annotations
+        - diagrams
+      additionalProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        summary:
+          description: Rationale in Markdown.
+          type: string
+          minLength: 1
+          maxLength: 16000
+        operations:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/MV_Operation"
+        annotations:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/MV_Annotation"
+        diagrams:
+          type: array
+          maxItems: 20
+          items:
+            $ref: "#/components/schemas/MV_ClassDiagram"
+      anyOf:
+        - properties:
+            operations:
+              minItems: 1
+        - properties:
+            annotations:
+              minItems: 1
+        - properties:
+            diagrams:
+              minItems: 1
+    MV_ReviewStatus:
+      description: The user's decision on the current proposal revision; pending until one exists.
+      enum:
+        - pending
+        - changes_requested
+        - accepted
+        - rejected
+    MV_ProposalMetadata:
+      description: Revision, origin and the model revision the proposal was last validated against.
+      type: object
+      required:
+        - proposalRevision
+        - baseModelRevision
+        - runId
+        - agentId
+        - reportedAt
+        - reviewStatus
+        - openThreadCount
+      properties:
+        reviewStatus:
+          $ref: "#/components/schemas/MV_ReviewStatus"
+        openThreadCount:
+          type: integer
+          minimum: 0
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        baseModelRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        reportedAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+    MV_ProposalSummary:
+      allOf:
+        - $ref: "#/components/schemas/MV_ProposalMetadata"
+      type: object
+      required:
+        - proposalId
+        - title
+        - operationCount
+        - annotationCount
+        - diagramCount
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        operationCount:
+          type: integer
+          minimum: 0
+          maximum: 100
+        annotationCount:
+          type: integer
+          minimum: 0
+          maximum: 100
+        diagramCount:
+          type: integer
+          minimum: 0
+          maximum: 20
+    MV_ProposalConflicts:
+      description: Parts of the proposal that no longer fit the current model. Pointers are relative to
+        the proposal, for example /operations/2. Empty means the proposal still fits.
+      type: array
+      maxItems: 200
+      items:
+        type: object
+        required:
+          - pointer
+          - code
+          - message
+        additionalProperties: false
+        properties:
+          pointer:
+            type: string
+            pattern: ^/(operations|annotations|diagrams)(/[A-Za-z0-9]+)*$
+          code:
+            enum:
+              - invalid_input
+              - element_exists
+              - element_not_found
+              - reference_invalid
+          message:
+            type: string
+            minLength: 1
+            maxLength: 1000
+    MV_ProposalsListInput:
+      type: object
+      allOf:
+        - $ref: "#/components/schemas/MV_ReadIdentity"
+        - $ref: "#/components/schemas/MV_Page"
+      unevaluatedProperties: false
+    MV_ProposalsListResult:
+      allOf:
+        - $ref: "#/components/schemas/MV_Counters"
+      type: object
+      required:
+        - items
+        - nextCursor
+      unevaluatedProperties: false
+      properties:
+        nextCursor:
+          $ref: "#/components/schemas/MV_NextCursor"
+        items:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/MV_ProposalSummary"
+    MV_ProposalGetInput:
+      allOf:
+        - $ref: "#/components/schemas/MV_ReadIdentity"
+      type: object
+      required:
+        - proposalId
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+    MV_ProposalGetResult:
+      allOf:
+        - $ref: "#/components/schemas/MV_Counters"
+        - $ref: "#/components/schemas/MV_ProposalMetadata"
+      type: object
+      required:
+        - proposal
+        - conflicts
+      unevaluatedProperties: false
+      properties:
+        proposal:
+          $ref: "#/components/schemas/MV_Proposal"
+        conflicts:
+          $ref: "#/components/schemas/MV_ProposalConflicts"
+    MV_ProposalPutInput:
+      allOf:
+        - $ref: "#/components/schemas/MV_WriteIdentity"
+      type: object
+      required:
+        - expectedModelRevision
+        - expectedProposalRevision
+        - proposal
+      unevaluatedProperties: false
+      properties:
+        expectedModelRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        expectedProposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        proposal:
+          $ref: "#/components/schemas/MV_Proposal"
+    MV_ProposalRemoveInput:
+      allOf:
+        - $ref: "#/components/schemas/MV_WriteIdentity"
+      type: object
+      required:
+        - expectedProposalRevision
+        - proposalId
+      unevaluatedProperties: false
+      properties:
+        expectedProposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+    MV_FeedbackAnchor:
+      description: Any point of a proposal. Anchors use stable IDs, so they survive a new revision.
+      oneOf:
+        - type: object
+          required:
+            - type
+          additionalProperties: false
+          properties:
+            type:
+              const: proposal
+        - type: object
+          required:
+            - type
+            - id
+          additionalProperties: false
+          properties:
+            type:
+              const: component
+            id:
+              $ref: "#/components/schemas/MV_ComponentId"
+        - type: object
+          required:
+            - type
+            - id
+          additionalProperties: false
+          properties:
+            type:
+              const: relationship
+            id:
+              $ref: "#/components/schemas/MV_Identifier"
+        - type: object
+          required:
+            - type
+            - diagramId
+          additionalProperties: false
+          properties:
+            type:
+              const: diagram
+            diagramId:
+              $ref: "#/components/schemas/MV_Identifier"
+        - type: object
+          required:
+            - type
+            - diagramId
+            - classId
+          additionalProperties: false
+          properties:
+            type:
+              const: class
+            diagramId:
+              $ref: "#/components/schemas/MV_Identifier"
+            classId:
+              $ref: "#/components/schemas/MV_Identifier"
+        - type: object
+          required:
+            - type
+            - diagramId
+            - classId
+            - memberId
+          additionalProperties: false
+          properties:
+            type:
+              const: member
+            diagramId:
+              $ref: "#/components/schemas/MV_Identifier"
+            classId:
+              $ref: "#/components/schemas/MV_Identifier"
+            memberId:
+              $ref: "#/components/schemas/MV_Identifier"
+        - type: object
+          required:
+            - type
+            - diagramId
+            - relationId
+          additionalProperties: false
+          properties:
+            type:
+              const: relation
+            diagramId:
+              $ref: "#/components/schemas/MV_Identifier"
+            relationId:
+              $ref: "#/components/schemas/MV_Identifier"
+    MV_FeedbackMessage:
+      type: object
+      required:
+        - messageId
+        - author
+        - runId
+        - agentId
+        - body
+        - createdAt
+      additionalProperties: false
+      properties:
+        messageId:
+          $ref: "#/components/schemas/MV_Uuid"
+        author:
+          enum:
+            - user
+            - agent
+        runId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_RunId"
+            - type: "null"
+        agentId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_AgentId"
+            - type: "null"
+        body:
+          $ref: "#/components/schemas/MV_NoteText"
+        createdAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+    MV_FeedbackThread:
+      type: object
+      required:
+        - threadId
+        - anchor
+        - anchorMissing
+        - proposalRevision
+        - status
+        - messages
+      additionalProperties: false
+      properties:
+        threadId:
+          $ref: "#/components/schemas/MV_Uuid"
+        anchor:
+          $ref: "#/components/schemas/MV_FeedbackAnchor"
+        anchorMissing:
+          description: The current revision no longer contains this point.
+          type: boolean
+        proposalRevision:
+          description: Revision the thread was opened on.
+          allOf:
+            - $ref: "#/components/schemas/MV_Revision"
+        status:
+          description: open waits for the agent, addressed waits for the user, resolved is closed by the user.
+          enum:
+            - open
+            - addressed
+            - resolved
+        messages:
+          type: array
+          minItems: 1
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/MV_FeedbackMessage"
+    MV_ProposalReview:
+      description: One decision the user sent back, numbered from one per proposal.
+      type: object
+      required:
+        - reviewId
+        - number
+        - proposalRevision
+        - decision
+        - note
+        - createdAt
+      additionalProperties: false
+      properties:
+        reviewId:
+          $ref: "#/components/schemas/MV_Uuid"
+        number:
+          $ref: "#/components/schemas/MV_Revision"
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        decision:
+          enum:
+            - changes_requested
+            - accepted
+            - rejected
+        note:
+          oneOf:
+            - $ref: "#/components/schemas/MV_NoteText"
+            - type: "null"
+        createdAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+    MV_ProposalFeedback:
+      description: Everything the user and agents said about one proposal.
+      type: object
+      required:
+        - projectId
+        - proposalId
+        - proposalRevision
+        - feedbackRevision
+        - reviewStatus
+        - reviews
+        - threads
+      additionalProperties: false
+      properties:
+        projectId:
+          $ref: "#/components/schemas/MV_ProjectId"
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        feedbackRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        reviewStatus:
+          $ref: "#/components/schemas/MV_ReviewStatus"
+        reviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/MV_ProposalReview"
+        threads:
+          type: array
+          items:
+            $ref: "#/components/schemas/MV_FeedbackThread"
+    MV_ThreadCreateRequest:
+      description: A user comment on one point. A repeated threadId with the same content is a retry.
+      type: object
+      required:
+        - proposalId
+        - proposalRevision
+        - threadId
+        - messageId
+        - anchor
+        - body
+      additionalProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        threadId:
+          $ref: "#/components/schemas/MV_Uuid"
+        messageId:
+          $ref: "#/components/schemas/MV_Uuid"
+        anchor:
+          $ref: "#/components/schemas/MV_FeedbackAnchor"
+        body:
+          $ref: "#/components/schemas/MV_NoteText"
+    MV_ThreadMessageRequest:
+      type: object
+      required:
+        - proposalId
+        - threadId
+        - messageId
+        - body
+      additionalProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        threadId:
+          $ref: "#/components/schemas/MV_Uuid"
+        messageId:
+          $ref: "#/components/schemas/MV_Uuid"
+        body:
+          $ref: "#/components/schemas/MV_NoteText"
+    MV_ThreadStatusRequest:
+      type: object
+      required:
+        - proposalId
+        - threadId
+        - status
+      additionalProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        threadId:
+          $ref: "#/components/schemas/MV_Uuid"
+        status:
+          enum:
+            - open
+            - resolved
+    MV_ReviewCreateRequest:
+      type: object
+      required:
+        - proposalId
+        - proposalRevision
+        - reviewId
+        - decision
+        - note
+      additionalProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        reviewId:
+          $ref: "#/components/schemas/MV_Uuid"
+        decision:
+          enum:
+            - changes_requested
+            - accepted
+            - rejected
+        note:
+          oneOf:
+            - $ref: "#/components/schemas/MV_NoteText"
+            - type: "null"
+    MV_FeedbackReadInput:
+      allOf:
+        - $ref: "#/components/schemas/MV_ReadIdentity"
+        - $ref: "#/components/schemas/MV_Page"
+      type: object
+      required:
+        - proposalId
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        status:
+          description: Which threads to return; open by default.
+          enum:
+            - open
+            - all
+        afterReview:
+          description: Number of the last review already handled; zero before the first.
+          allOf:
+            - $ref: "#/components/schemas/MV_Revision"
+        waitSeconds:
+          description: Wait this long for a review newer than afterReview before answering.
+          type: integer
+          minimum: 0
+          maximum: 30
+    MV_FeedbackReadResult:
+      allOf:
+        - $ref: "#/components/schemas/MV_Counters"
+      type: object
+      required:
+        - proposalId
+        - proposalRevision
+        - feedbackRevision
+        - reviewStatus
+        - latestReview
+        - items
+        - nextCursor
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        proposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        feedbackRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        reviewStatus:
+          $ref: "#/components/schemas/MV_ReviewStatus"
+        latestReview:
+          oneOf:
+            - $ref: "#/components/schemas/MV_ProposalReview"
+            - type: "null"
+        items:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/MV_FeedbackThread"
+        nextCursor:
+          $ref: "#/components/schemas/MV_NextCursor"
+    MV_FeedbackReplyInput:
+      allOf:
+        - $ref: "#/components/schemas/MV_ReadIdentity"
+      type: object
+      required:
+        - proposalId
+        - threadId
+        - messageId
+        - runId
+        - agentId
+        - body
+        - addressed
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        threadId:
+          $ref: "#/components/schemas/MV_Uuid"
+        messageId:
+          $ref: "#/components/schemas/MV_Uuid"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        body:
+          $ref: "#/components/schemas/MV_NoteText"
+        addressed:
+          description: True hands the thread back to the user; false keeps it open, for example for a question.
+          type: boolean
+    MV_FeedbackReplyResult:
+      allOf:
+        - $ref: "#/components/schemas/MV_Counters"
+      type: object
+      required:
+        - proposalId
+        - feedbackRevision
+        - thread
+      unevaluatedProperties: false
+      properties:
+        proposalId:
+          $ref: "#/components/schemas/MV_Identifier"
+        feedbackRevision:
+          $ref: "#/components/schemas/MV_Revision"
+        thread:
+          $ref: "#/components/schemas/MV_FeedbackThread"
     MV_Viewport:
       type: object
       required:
@@ -5074,7 +6172,7 @@ components:
           $ref: "#/components/schemas/MV_Version"
         tools:
           type: array
-          maxItems: 14
+          maxItems: 20
           uniqueItems: true
           items:
             type: string
@@ -5123,6 +6221,8 @@ components:
             - element_not_found
             - element_exists
             - view_not_found
+            - proposal_not_found
+            - thread_not_found
             - reference_invalid
             - revision_conflict
             - stale_cursor
@@ -5168,6 +6268,8 @@ components:
           $ref: "#/components/schemas/MV_Revision"
         currentViewRevision:
           $ref: "#/components/schemas/MV_Revision"
+        currentProposalRevision:
+          $ref: "#/components/schemas/MV_Revision"
         existingProjectPosition:
           $ref: "#/components/schemas/MV_Revision"
     MV_CommandEvent:
@@ -5210,6 +6312,8 @@ components:
             - work.scope_reported
             - view.saved
             - view.removed
+            - proposal.saved
+            - proposal.removed
         payload:
           type: object
       oneOf:
@@ -5293,6 +6397,37 @@ components:
                 expectedViewRevision:
                   $ref: "#/components/schemas/MV_Revision"
                 viewId:
+                  $ref: "#/components/schemas/MV_Identifier"
+        - properties:
+            type:
+              const: proposal.saved
+            payload:
+              type: object
+              required:
+                - expectedModelRevision
+                - expectedProposalRevision
+                - proposal
+              additionalProperties: false
+              properties:
+                expectedModelRevision:
+                  $ref: "#/components/schemas/MV_Revision"
+                expectedProposalRevision:
+                  $ref: "#/components/schemas/MV_Revision"
+                proposal:
+                  $ref: "#/components/schemas/MV_Proposal"
+        - properties:
+            type:
+              const: proposal.removed
+            payload:
+              type: object
+              required:
+                - expectedProposalRevision
+                - proposalId
+              additionalProperties: false
+              properties:
+                expectedProposalRevision:
+                  $ref: "#/components/schemas/MV_Revision"
+                proposalId:
                   $ref: "#/components/schemas/MV_Identifier"
     LegacyEventType:
       type: string
@@ -5891,6 +7026,208 @@ components:
             expectedViewRevision:
               $ref: "#/components/schemas/MV_Revision"
             viewId:
+              $ref: "#/components/schemas/MV_Identifier"
+        position:
+          type: integer
+          minimum: 1
+        serverEventId:
+          $ref: "#/components/schemas/Uuid"
+        receivedAt:
+          $ref: "#/components/schemas/Timestamp"
+    ProposalSavedEvent:
+      description: proposal.saved command, generated from contract 2.0.0.
+      type: object
+      required:
+        - schemaVersion
+        - clientEventId
+        - projectId
+        - runId
+        - agentId
+        - parentAgentId
+        - occurredAt
+        - type
+        - payload
+      additionalProperties: false
+      properties:
+        schemaVersion:
+          const: "2.0"
+        clientEventId:
+          $ref: "#/components/schemas/MV_Uuid"
+        projectId:
+          $ref: "#/components/schemas/MV_ProjectId"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        parentAgentId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_AgentId"
+            - type: "null"
+        occurredAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+        type:
+          const: proposal.saved
+        payload:
+          type: object
+          required:
+            - expectedModelRevision
+            - expectedProposalRevision
+            - proposal
+          additionalProperties: false
+          properties:
+            expectedModelRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            expectedProposalRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            proposal:
+              $ref: "#/components/schemas/MV_Proposal"
+    StreamedProposalSavedEvent:
+      description: proposal.saved command, generated from contract 2.0.0.
+      type: object
+      required:
+        - schemaVersion
+        - clientEventId
+        - projectId
+        - runId
+        - agentId
+        - parentAgentId
+        - occurredAt
+        - type
+        - payload
+        - position
+        - serverEventId
+        - receivedAt
+      additionalProperties: false
+      properties:
+        schemaVersion:
+          const: "2.0"
+        clientEventId:
+          $ref: "#/components/schemas/MV_Uuid"
+        projectId:
+          $ref: "#/components/schemas/MV_ProjectId"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        parentAgentId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_AgentId"
+            - type: "null"
+        occurredAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+        type:
+          const: proposal.saved
+        payload:
+          type: object
+          required:
+            - expectedModelRevision
+            - expectedProposalRevision
+            - proposal
+          additionalProperties: false
+          properties:
+            expectedModelRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            expectedProposalRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            proposal:
+              $ref: "#/components/schemas/MV_Proposal"
+        position:
+          type: integer
+          minimum: 1
+        serverEventId:
+          $ref: "#/components/schemas/Uuid"
+        receivedAt:
+          $ref: "#/components/schemas/Timestamp"
+    ProposalRemovedEvent:
+      description: proposal.removed command, generated from contract 2.0.0.
+      type: object
+      required:
+        - schemaVersion
+        - clientEventId
+        - projectId
+        - runId
+        - agentId
+        - parentAgentId
+        - occurredAt
+        - type
+        - payload
+      additionalProperties: false
+      properties:
+        schemaVersion:
+          const: "2.0"
+        clientEventId:
+          $ref: "#/components/schemas/MV_Uuid"
+        projectId:
+          $ref: "#/components/schemas/MV_ProjectId"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        parentAgentId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_AgentId"
+            - type: "null"
+        occurredAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+        type:
+          const: proposal.removed
+        payload:
+          type: object
+          required:
+            - expectedProposalRevision
+            - proposalId
+          additionalProperties: false
+          properties:
+            expectedProposalRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            proposalId:
+              $ref: "#/components/schemas/MV_Identifier"
+    StreamedProposalRemovedEvent:
+      description: proposal.removed command, generated from contract 2.0.0.
+      type: object
+      required:
+        - schemaVersion
+        - clientEventId
+        - projectId
+        - runId
+        - agentId
+        - parentAgentId
+        - occurredAt
+        - type
+        - payload
+        - position
+        - serverEventId
+        - receivedAt
+      additionalProperties: false
+      properties:
+        schemaVersion:
+          const: "2.0"
+        clientEventId:
+          $ref: "#/components/schemas/MV_Uuid"
+        projectId:
+          $ref: "#/components/schemas/MV_ProjectId"
+        runId:
+          $ref: "#/components/schemas/MV_RunId"
+        agentId:
+          $ref: "#/components/schemas/MV_AgentId"
+        parentAgentId:
+          oneOf:
+            - $ref: "#/components/schemas/MV_AgentId"
+            - type: "null"
+        occurredAt:
+          $ref: "#/components/schemas/MV_Timestamp"
+        type:
+          const: proposal.removed
+        payload:
+          type: object
+          required:
+            - expectedProposalRevision
+            - proposalId
+          additionalProperties: false
+          properties:
+            expectedProposalRevision:
+              $ref: "#/components/schemas/MV_Revision"
+            proposalId:
               $ref: "#/components/schemas/MV_Identifier"
         position:
           type: integer

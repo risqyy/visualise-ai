@@ -111,28 +111,12 @@ func prepareModelWrite(tx *gorm.DB, env Envelope, project Project) (modelGraph, 
 		if len(p.Operations) < 1 || len(p.Operations) > 100 {
 			return g, true, domainError("invalid_input", "/payload/operations", "expected 1–100 operations")
 		}
-		seen := map[string]bool{}
-		for i, op := range p.Operations {
-			k, id := op.target()
-			pointer := fmt.Sprintf("/payload/operations/%d", i)
-			if seen[k+":"+id] {
-				return g, true, domainError("invalid_input", pointer, "target %s %q occurs more than once", k, id)
-			}
-			seen[k+":"+id] = true
-			if strings.HasSuffix(op.Op, ".add") {
-				if g.has(k, id) {
-					return g, true, domainError("element_exists", pointer, "%s %q exists", k, id)
-				}
-				var n int64
-				if err = tx.Model(&ModelIdentity{}).Where("project_id = ? AND kind = ? AND id = ?", env.ProjectID, k, id).Count(&n).Error; err != nil {
-					return g, true, err
-				}
-				if n > 0 {
-					return g, true, domainError("element_exists", pointer, "%s %q is reserved", k, id)
-				}
-			} else if !g.has(k, id) {
-				return g, true, domainError("element_not_found", pointer, "%s %q does not exist", k, id)
-			}
+		problems, err := operationProblems(tx, env.ProjectID, g, p.Operations)
+		if err != nil {
+			return g, true, err
+		}
+		if len(problems) > 0 {
+			return g, true, domainError(problems[0].Code, fmt.Sprintf("/payload/operations/%d", problems[0].Index), "%s", problems[0].Message)
 		}
 	}
 	if kind == TypeArchitectureSnapshotPublished {
@@ -156,6 +140,87 @@ func prepareModelWrite(tx *gorm.DB, env Envelope, project Project) (modelGraph, 
 	}
 	return g, true, nil
 }
+
+// operationProblem names one operation the given graph cannot take.
+type operationProblem struct {
+	Index         int
+	Code, Message string
+}
+
+// operationProblems checks targets only: uniqueness within the batch, existence
+// and retired identities. Mutations and proposals share it so both accept the
+// same operations; reference integrity is judged on the resulting graph.
+func operationProblems(tx *gorm.DB, projectID string, g modelGraph, operations []ModelOperation) ([]operationProblem, error) {
+	added := map[string][]string{}
+	for _, op := range operations {
+		if kind, id := op.target(); strings.HasSuffix(op.Op, ".add") {
+			added[kind] = append(added[kind], id)
+		}
+	}
+	reserved := map[string]bool{}
+	for kind, ids := range added {
+		var found []string
+		if err := tx.Model(&ModelIdentity{}).Where("project_id = ? AND kind = ? AND id IN ?", projectID, kind, ids).Pluck("id", &found).Error; err != nil {
+			return nil, err
+		}
+		for _, id := range found {
+			reserved[kind+":"+id] = true
+		}
+	}
+	problems := []operationProblem{}
+	seen := map[string]bool{}
+	for i, op := range operations {
+		kind, id := op.target()
+		key := kind + ":" + id
+		adding := strings.HasSuffix(op.Op, ".add")
+		switch {
+		case seen[key]:
+			problems = append(problems, operationProblem{i, "invalid_input", fmt.Sprintf("target %s %q occurs more than once", kind, id)})
+		case adding && g.has(kind, id):
+			problems = append(problems, operationProblem{i, "element_exists", fmt.Sprintf("%s %q exists", kind, id)})
+		case adding && reserved[key]:
+			problems = append(problems, operationProblem{i, "element_exists", fmt.Sprintf("%s %q is reserved", kind, id)})
+		case !adding && !g.has(kind, id):
+			problems = append(problems, operationProblem{i, "element_not_found", fmt.Sprintf("%s %q does not exist", kind, id)})
+		}
+		seen[key] = true
+	}
+	return problems, nil
+}
+
+// descriptor returns the full element an add or update results in. An update
+// merges only the supplied fields; null clears every field except the parent,
+// where it means "top level".
+func (g modelGraph) descriptor(op ModelOperation) (json.RawMessage, error) {
+	kind, id := op.target()
+	if !strings.HasSuffix(op.Op, ".update") {
+		if kind == "relationship" {
+			return op.Relationship, nil
+		}
+		return op.Component, nil
+	}
+	var value any = g.components[id]
+	if kind == "relationship" {
+		value = g.relationships[id]
+	}
+	raw, err := json.Marshal(value)
+	if err != nil {
+		return nil, err
+	}
+	var fields map[string]json.RawMessage
+	if err = json.Unmarshal(raw, &fields); err != nil {
+		return nil, err
+	}
+	for key, value := range op.Set {
+		if string(value) == "null" && key != "parentComponentId" {
+			delete(fields, key)
+		} else {
+			fields[key] = value
+		}
+	}
+	return json.Marshal(fields)
+}
+
 func applyModelMutation(tx *gorm.DB, ev *Event, payload []byte) error {
 	graph, err := loadGraph(tx, ev.ProjectID)
 	if err != nil {
@@ -179,34 +244,9 @@ func applyModelMutation(tx *gorm.DB, ev *Event, payload []byte) error {
 				return err
 			}
 		case "component.add", "component.update", "relationship.add", "relationship.update":
-			raw := op.Component
-			if kind == "relationship" {
-				raw = op.Relationship
-			}
-			if strings.HasSuffix(op.Op, ".update") {
-				var value any = graph.components[id]
-				if kind == "relationship" {
-					value = graph.relationships[id]
-				}
-				raw, err = json.Marshal(value)
-				if err != nil {
-					return err
-				}
-				var fields map[string]json.RawMessage
-				if err = json.Unmarshal(raw, &fields); err != nil {
-					return err
-				}
-				for key, value := range op.Set {
-					if string(value) == "null" && key != "parentComponentId" {
-						delete(fields, key)
-					} else {
-						fields[key] = value
-					}
-				}
-				raw, err = json.Marshal(fields)
-				if err != nil {
-					return err
-				}
+			raw, err := graph.descriptor(op)
+			if err != nil {
+				return err
 			}
 			if kind == "component" {
 				var c componentDescriptor

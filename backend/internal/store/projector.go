@@ -42,6 +42,8 @@ func (p *Projector) applyPayload(tx *gorm.DB, ev *Event, evType string, payload 
 	switch evType {
 	case TypeViewSaved, TypeViewRemoved:
 		return applyViewCommand(tx, ev)
+	case TypeProposalSaved, TypeProposalRemoved:
+		return applyProposalCommand(tx, ev)
 	case TypeContextOpened, TypeWorkReported:
 		effective, err := EffectiveWork(Envelope{Type: evType, Payload: payload})
 		if err != nil {

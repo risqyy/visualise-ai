@@ -147,7 +147,7 @@ function ClaimedProgress({
       data-progress-form="claim"
       data-progress-scope={statement.scope}
       data-progress-basis={statement.basis}
-      className="border-border/70 text-muted-foreground rounded-md border border-dashed px-2 py-1 text-xs"
+      className="border-border text-muted-foreground rounded-md border border-dashed px-2 py-1 text-xs"
     >
       <p>
         <span data-claim-marker="" aria-hidden="true" className="font-mono">

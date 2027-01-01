@@ -111,6 +111,8 @@ export const EVENT_TYPES = [
   'work.scope_reported',
   'view.saved',
   'view.removed',
+  'proposal.saved',
+  'proposal.removed',
   'component.change_planned',
   'component.change_applied',
   'relationship.change_planned',
@@ -285,3 +287,33 @@ export type SavedView = Schemas['MV_View']
 
 export type ViewListResponse = Schemas['MV_ViewsListResult']
 export type ViewResponse = Schemas['MV_ViewGetResult']
+
+/**
+ * A proposed change set: stored beside the applied model, never part of it.
+ *
+ * `Extract` drops the schema's "at least one part is non-empty" alternatives,
+ * which the type generator turns into unrelated union members.
+ */
+export type Proposal = Extract<Schemas['MV_Proposal'], { proposalId: string }>
+export type ProposalOperation = Schemas['MV_Operation']
+export type ProposalSummary = Schemas['MV_ProposalSummary']
+export type ProposalListResponse = Schemas['MV_ProposalsListResult']
+export type ProposalResponse = Omit<Schemas['MV_ProposalGetResult'], 'proposal'> & { proposal: Proposal }
+export type ReviewStatus = Schemas['MV_ReviewStatus']
+export type ProposedChange = Schemas['MV_ProposedChange']
+
+export type ClassDiagram = Schemas['MV_ClassDiagram']
+export type DiagramClass = Schemas['MV_DiagramClass']
+export type ClassAttribute = Schemas['MV_ClassAttribute']
+export type ClassMethod = Schemas['MV_ClassMethod']
+export type ClassRelation = Schemas['MV_ClassRelation']
+
+/** User-written data: the only thing the cockpit sends. */
+export type FeedbackAnchor = Schemas['MV_FeedbackAnchor']
+export type FeedbackThread = Schemas['MV_FeedbackThread']
+export type ProposalFeedback = Schemas['MV_ProposalFeedback']
+export type ProposalReview = Schemas['MV_ProposalReview']
+export type ThreadCreateRequest = Schemas['MV_ThreadCreateRequest']
+export type ThreadMessageRequest = Schemas['MV_ThreadMessageRequest']
+export type ThreadStatusRequest = Schemas['MV_ThreadStatusRequest']
+export type ReviewCreateRequest = Schemas['MV_ReviewCreateRequest']

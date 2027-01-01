@@ -119,7 +119,7 @@ let elkPromise: Promise<ELK> | null = null
  * project. The dynamic import turns it into its own chunk, fetched the first
  * time an architecture is laid out.
  */
-async function getElk(): Promise<ELK> {
+export async function getElk(): Promise<ELK> {
   elkPromise ??= import('elkjs/lib/elk.bundled.js').then(
     (module) => new module.default(),
   )

@@ -1,0 +1,124 @@
+{
+  "anchor": {
+    "proposal": "Gesamter Vorschlag",
+    "component": "Komponente",
+    "relationship": "Beziehung",
+    "diagram": "Klassendiagramm",
+    "class": "Klasse",
+    "member": "Attribut oder Methode",
+    "relation": "Klassenbeziehung"
+  },
+  "architecture": {
+    "affected": "Betroffener Ausschnitt",
+    "scope": "Umfang der Architektur",
+    "whole": "Ganze Architektur",
+    "emptyTitle": "Weder Architektur noch Architekturänderungen gemeldet"
+  },
+  "change": {
+    "add": "neu",
+    "modify": "geändert",
+    "remove": "entfällt"
+  },
+  "classKind": {
+    "abstract_class": "abstract",
+    "interface": "interface",
+    "enum": "enumeration",
+    "record": "record"
+  },
+  "comments": {
+    "pane": "Kommentare",
+    "new": "Kommentar zu diesem Punkt",
+    "send": "Kommentieren",
+    "reply": "Antworten",
+    "resolve": "Erledigt",
+    "reopen": "Wieder öffnen",
+    "previously": "bisher:",
+    "you": "Sie",
+    "filter": "Kommentare filtern",
+    "here_one": "Dieser Punkt ({{count}})",
+    "here_other": "Dieser Punkt ({{count}})",
+    "all_one": "Alle ({{count}})",
+    "all_other": "Alle ({{count}})",
+    "empty": "Noch keine Kommentare. Wählen Sie einen Punkt aus und schreiben Sie, was unklar ist oder anders sein soll.",
+    "openCount_one": "{{count}} offener Kommentar",
+    "openCount_other": "{{count}} offene Kommentare",
+    "anchorMissing": "Der Punkt kommt in der aktuellen Revision nicht mehr vor",
+    "outdated": "Der Vorschlag wurde inzwischen überarbeitet. Ihr Text bleibt erhalten; prüfen Sie die neue Revision und senden Sie ihn erneut."
+  },
+  "diagram": {
+    "canvasLabel": "Klassendiagramm {{title}}",
+    "commentWhole": "Ganzes Diagramm kommentieren",
+    "fit": "Diagramm einpassen",
+    "legend": "Änderungszeichen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
+  },
+  "empty": {
+    "title": "Noch keine Vorschläge",
+    "description": "Ein Agent legt Vorschläge über das MCP-Werkzeug visualise_proposal_put an. Sie erscheinen hier, ohne das Architekturmodell zu verändern."
+  },
+  "header": {
+    "cockpit": "Zum Cockpit",
+    "label": "Kontext",
+    "pageTitle": "Vorschläge {{projectId}} — Visualise AI",
+    "project": "Projekt wechseln",
+    "projects": "Projekte",
+    "title": "Vorschläge"
+  },
+  "nav": {
+    "label": "Vorschläge und ihre Teile",
+    "loadMore": "Weitere laden",
+    "sections": "Teile des Vorschlags",
+    "title": "Vorschläge"
+  },
+  "notApplied": "Vorschlag – das Architekturmodell bleibt unverändert",
+  "overview": {
+    "agent": "Agent",
+    "baseRevision": "Basis-Modellrevision",
+    "baseRevisionOutdated": "{{base}} (Modell ist bei {{current}})",
+    "change": "Änderung",
+    "conflicting": "Passt nicht mehr zum aktuellen Modell",
+    "conflictsDescription": "Das Modell hat sich seit dem Vorschlag verändert. Diese Operationen werden in der Architektur nicht gezeichnet.",
+    "conflictsTitle": "Teile des Vorschlags passen nicht mehr",
+    "details": "Begründung und Details",
+    "element": "Element",
+    "noOperations": "Dieser Vorschlag ändert keine Komponenten oder Beziehungen.",
+    "operations": "Vorgeschlagene Architekturänderungen",
+    "reportedAt": "Gemeldet",
+    "reviews": "Bisherige Entscheidungen",
+    "revision": "Revision",
+    "summary": "Zusammenfassung"
+  },
+  "relationKind": {
+    "inheritance": "erbt von",
+    "realization": "implementiert",
+    "composition": "besteht aus",
+    "aggregation": "enthält",
+    "association": "kennt",
+    "dependency": "benutzt"
+  },
+  "review": {
+    "accept": "Akzeptieren",
+    "note": "Notiz zur Entscheidung (optional)",
+    "reject": "Ablehnen",
+    "requestChanges": "Überarbeitung anfordern",
+    "title": "Entscheidung an die KI senden"
+  },
+  "reviewStatus": {
+    "pending": "Wartet auf Sie",
+    "changes_requested": "Überarbeitung angefordert",
+    "accepted": "Akzeptiert",
+    "rejected": "Abgelehnt"
+  },
+  "revision": "Revision {{revision}}",
+  "section": {
+    "architecture": "Architektur",
+    "label": "Inhalt des Vorschlags",
+    "overview": "Übersicht"
+  },
+  "threadStatus": {
+    "open": "Wartet auf die KI",
+    "addressed": "Von der KI beantwortet",
+    "resolved": "Erledigt"
+  }
+}

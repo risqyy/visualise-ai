@@ -27,6 +27,9 @@ export interface WorkspaceLayoutProps {
   left: ReactNode
   center: ReactNode
   right: ReactNode
+  /** Names of the side panes; the cockpit's own by default. */
+  leftLabel?: string
+  rightLabel?: string
 }
 
 /**
@@ -52,8 +55,10 @@ export interface WorkspaceLayoutProps {
  * owns its own scroll region, which is what keeps the page itself free of a
  * scrollbar in either direction.
  */
-export function WorkspaceLayout({ left, center, right }: WorkspaceLayoutProps) {
+export function WorkspaceLayout({ left, center, right, leftLabel, rightLabel }: WorkspaceLayoutProps) {
   const { t } = useTranslation('workspace')
+  const leftName = leftLabel ?? t('pane.leftLabel')
+  const rightName = rightLabel ?? t('pane.rightLabel')
   const layout = useUiStore((state) => state.layout)
   const leftCollapsed = useUiStore((state) => state.leftCollapsed)
   const rightCollapsed = useUiStore((state) => state.rightCollapsed)
@@ -99,7 +104,7 @@ export function WorkspaceLayout({ left, center, right }: WorkspaceLayoutProps) {
         {leftCollapsed ? (
           <CollapsedRail
             side="left"
-            label={t('pane.leftLabel')}
+            label={leftName}
             onExpand={() => setLeftCollapsed(false)}
           />
         ) : (
@@ -107,7 +112,7 @@ export function WorkspaceLayout({ left, center, right }: WorkspaceLayoutProps) {
         )}
       </ResizablePanel>
 
-      <ResizableHandle withHandle aria-label={t('pane.leftWidthLabel')} />
+      <ResizableHandle withHandle aria-label={leftLabel ? t('pane.width', { pane: leftLabel }) : t('pane.leftWidthLabel')} />
 
       <ResizablePanel
         id={PANE_IDS.center}
@@ -117,7 +122,7 @@ export function WorkspaceLayout({ left, center, right }: WorkspaceLayoutProps) {
         {center}
       </ResizablePanel>
 
-      <ResizableHandle withHandle aria-label={t('pane.rightWidthLabel')} />
+      <ResizableHandle withHandle aria-label={rightLabel ? t('pane.width', { pane: rightLabel }) : t('pane.rightWidthLabel')} />
 
       <ResizablePanel
         id={PANE_IDS.right}
@@ -132,7 +137,7 @@ export function WorkspaceLayout({ left, center, right }: WorkspaceLayoutProps) {
         {rightCollapsed ? (
           <CollapsedRail
             side="right"
-            label={t('pane.rightLabel')}
+            label={rightName}
             onExpand={() => setRightCollapsed(false)}
           />
         ) : (

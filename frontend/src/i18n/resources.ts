@@ -4,6 +4,7 @@ import commonDe from './locales/de/common.json'
 import errorsDe from './locales/de/errors.json'
 import inspectorDe from './locales/de/inspector.json'
 import projectsDe from './locales/de/projects.json'
+import proposalsDe from './locales/de/proposals.json'
 import workspaceDe from './locales/de/workspace.json'
 import agentsEn from './locales/en/agents.json'
 import canvasEn from './locales/en/canvas.json'
@@ -11,6 +12,7 @@ import commonEn from './locales/en/common.json'
 import errorsEn from './locales/en/errors.json'
 import inspectorEn from './locales/en/inspector.json'
 import projectsEn from './locales/en/projects.json'
+import proposalsEn from './locales/en/proposals.json'
 import workspaceEn from './locales/en/workspace.json'
 
 /**
@@ -31,6 +33,7 @@ export const resources = {
     common: commonDe,
     errors: errorsDe,
     projects: projectsDe,
+    proposals: proposalsDe,
     workspace: workspaceDe,
     canvas: canvasDe,
     agents: agentsDe,
@@ -40,6 +43,7 @@ export const resources = {
     common: commonEn,
     errors: errorsEn,
     projects: projectsEn,
+    proposals: proposalsEn,
     workspace: workspaceEn,
     canvas: canvasEn,
     agents: agentsEn,
@@ -54,6 +58,7 @@ export const NAMESPACES = [
   'common',
   'errors',
   'projects',
+  'proposals',
   'workspace',
   'canvas',
   'agents',

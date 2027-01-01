@@ -85,7 +85,9 @@
     "workReported": "Arbeit gemeldet",
     "workScopeReported": "Arbeitsbereich gemeldet",
     "viewSaved": "Ansicht gespeichert",
-    "viewRemoved": "Ansicht entfernt"
+    "viewRemoved": "Ansicht entfernt",
+    "proposalSaved": "Vorschlag gespeichert",
+    "proposalRemoved": "Vorschlag entfernt"
   },
   "feedback": {
     "emptyDescription": "Für diese Komponente wurde in diesem Run kein feedback.published gemeldet.",

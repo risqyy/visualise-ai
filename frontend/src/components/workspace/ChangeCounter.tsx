@@ -31,7 +31,7 @@ export function ChangeCounter({ counts, className }: ChangeCounterProps) {
 
   return (
     <span
-      className={cn('flex items-center gap-2', className)}
+      className={cn('flex items-center gap-3', className)}
       data-testid="change-counter"
       data-total={total}
       aria-label={
@@ -48,7 +48,7 @@ export function ChangeCounter({ counts, className }: ChangeCounterProps) {
         return (
           <span
             key={state.id}
-            className="text-muted-foreground flex items-center gap-1 text-[11px] whitespace-nowrap"
+            className="text-muted-foreground flex items-center gap-1 text-xs whitespace-nowrap"
             data-testid={`change-counter-${state.id}`}
             data-count={count}
             title={t(state.descriptionKey)}
@@ -58,7 +58,8 @@ export function ChangeCounter({ counts, className }: ChangeCounterProps) {
               aria-hidden="true"
             />
             <span className="tabular-nums">{count}</span>
-            <span>{t(state.labelKey)}</span>
+            {/* A narrow pane keeps icon and number; the legend below names them. */}
+            <span className="hidden @xl:inline">{t(state.labelKey)}</span>
           </span>
         )
       })}

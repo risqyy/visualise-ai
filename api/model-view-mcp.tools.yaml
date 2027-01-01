@@ -1,4 +1,4 @@
-# Prospective catalogue, not a running MCP registry. Refs resolve against schema.
+# Source of the registered MCP tools. Refs resolve against schema.
 contractVersion: 2.0.0
 schema: urn:visualise-ai:model-view-mcp:2.0.0
 errorSchema: '#/$defs/Error'
@@ -48,6 +48,26 @@ tools:
     inputSchema: '#/$defs/ViewRemoveInput'
     outputSchema: '#/$defs/Receipt'
     eventType: view.removed
+  - name: visualise_proposals_list
+    inputSchema: '#/$defs/ProposalsListInput'
+    outputSchema: '#/$defs/ProposalsListResult'
+  - name: visualise_proposal_get
+    inputSchema: '#/$defs/ProposalGetInput'
+    outputSchema: '#/$defs/ProposalGetResult'
+  - name: visualise_proposal_put
+    inputSchema: '#/$defs/ProposalPutInput'
+    outputSchema: '#/$defs/Receipt'
+    eventType: proposal.saved
+  - name: visualise_proposal_remove
+    inputSchema: '#/$defs/ProposalRemoveInput'
+    outputSchema: '#/$defs/Receipt'
+    eventType: proposal.removed
+  - name: visualise_proposal_feedback_read
+    inputSchema: '#/$defs/FeedbackReadInput'
+    outputSchema: '#/$defs/FeedbackReadResult'
+  - name: visualise_proposal_feedback_reply
+    inputSchema: '#/$defs/FeedbackReplyInput'
+    outputSchema: '#/$defs/FeedbackReplyResult'
   - name: visualise_view_render
     inputSchema: '#/$defs/ViewRenderInput'
     outputSchema: '#/$defs/ViewRenderResult'

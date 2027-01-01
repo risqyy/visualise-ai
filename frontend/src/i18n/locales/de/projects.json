@@ -12,6 +12,8 @@
     "title": "Noch keine Projekte gemeldet"
   },
   "item": {
+    "awaitingReview_one": "{{count}} Vorschlag wartet auf Sie",
+    "awaitingReview_other": "{{count}} Vorschläge warten auf Sie",
     "lastReported": "zuletzt gemeldet",
     "noCurrentRun": "kein aktueller Run",
     "openLabel": "Projekt {{projectId}} öffnen"

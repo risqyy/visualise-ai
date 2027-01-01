@@ -48,6 +48,22 @@ func registerRead(engine *gin.Engine, service *readapi.Service, logger zerolog.L
 		}
 		c.JSON(http.StatusOK, response)
 	})
+	group.GET("/projects/:projectId/proposals", func(c *gin.Context) {
+		response, err := service.Proposals(c.Request.Context(), c.Param("projectId"), c.Query("limit"), c.Query("cursor"))
+		if err != nil {
+			failRead(c, logger, err)
+			return
+		}
+		c.JSON(http.StatusOK, response)
+	})
+	group.GET("/projects/:projectId/proposal", func(c *gin.Context) {
+		response, err := service.Proposal(c.Request.Context(), c.Param("projectId"), c.Query("proposalId"))
+		if err != nil {
+			failRead(c, logger, err)
+			return
+		}
+		c.JSON(http.StatusOK, response)
+	})
 	group.GET("/projects/:projectId/runs", listRunsHandler(service, logger))
 	group.GET("/projects/:projectId/runs/:runId", getRunHandler(service, logger))
 	group.GET("/projects/:projectId/runs/:runId/agents", listAgentsHandler(service, logger))
@@ -186,10 +202,10 @@ func failRead(c *gin.Context, logger zerolog.Logger, err error) {
 	switch {
 	case errors.As(err, &domain):
 		status := http.StatusBadRequest
-		if domain.Code == "view_not_found" || domain.Code == "project_not_found" {
+		if domain.Code == "view_not_found" || domain.Code == "proposal_not_found" || domain.Code == "thread_not_found" || domain.Code == "project_not_found" {
 			status = http.StatusNotFound
 		}
-		if domain.Code == "stale_cursor" || domain.Code == "revision_conflict" {
+		if domain.Code == "stale_cursor" || domain.Code == "revision_conflict" || domain.Code == "client_event_id_conflict" {
 			status = http.StatusConflict
 		}
 		writeProblem(c, status, domain.Code, domain.Code, domain.Detail)

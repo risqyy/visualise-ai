@@ -114,7 +114,7 @@ command retried through REST or MCP resolves to the same receipt. The adapter-on
 `contractVersion: "2.0.0"` selects that mapping and is recorded in command identity;
 other versions are rejected before lookup. #77 adds this branch to the generated
 OpenAPI union without changing legacy branches. The same mapping applies to
-`view.saved`, `view.removed`, `work.scope_reported`, `context.opened` and
+`view.saved`, `view.removed`, `proposal.saved`, `proposal.removed`, `work.scope_reported`, `context.opened` and
 `work.reported` for their corresponding tool inputs; their payload is the
 non-envelope command fields, all with event `schemaVersion: "2.0"`. The closed
 `CommandEvent` schema supplies every concrete branch. Lifecycle/report projection
@@ -208,6 +208,12 @@ capability result, not the domain run lifecycle. MCP `tools/list` schemas and
 | `visualise_view_get` | project, view ID → saved definition, revision, missing references | `view_not_found` |
 | `visualise_view_put` | Write identity + expected model/view revisions + complete definition → receipt | `revision_conflict`, `reference_invalid`, `element_exists` for reserved ID |
 | `visualise_view_remove` | Write identity + expected view revision + view ID → receipt | `revision_conflict`, `view_not_found` |
+| `visualise_proposals_list` | project, page → proposal summaries with review status | `stale_cursor` |
+| `visualise_proposal_get` | project, proposal ID → definition, revision, conflicts with the current model | `proposal_not_found` |
+| `visualise_proposal_put` | Write identity + expected model/proposal revisions + complete proposal → receipt; the model is unchanged | `revision_conflict`, `reference_invalid`, `element_exists`, `element_not_found` |
+| `visualise_proposal_remove` | Write identity + expected proposal revision + proposal ID → receipt | `revision_conflict`, `proposal_not_found` |
+| `visualise_proposal_feedback_read` | project, proposal ID, optional wait → threads and latest review | `proposal_not_found` |
+| `visualise_proposal_feedback_reply` | project, run, agent, thread ID, message ID, text → thread | `proposal_not_found`, `thread_not_found` |
 | `visualise_view_render` | project, view ID, exact model/view revisions, viewport/detail level → image + exact revision metadata | `revision_conflict`, `view_not_found`, `render_failed`, `render_timeout`, `cancelled`, `response_too_large` |
 
 Tool domain errors use `isError: true` and structured `Error` data; the textual
@@ -346,7 +352,7 @@ capabilities or an inferred implementation order**. Their priority is **OPEN**.
 | #83 | Compose/proxy end-to-end flow including conflict/retry, concurrent scopes, SSE reconnect, views and render; integration docs |
 
 Historical delivery sequencing (the integrated endpoint now uses persisted views
-and advertises all 14 tools in source-built Compose):
+and advertises all 20 tools in source-built Compose):
 
 #81 and #82 share the view schema and resolution rules above. #81 may test a
 fixture view through the same resolver while #82 implements persistence; the

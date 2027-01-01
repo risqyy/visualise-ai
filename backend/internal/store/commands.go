@@ -10,11 +10,12 @@ import (
 
 // DomainError is transport independent; adapters preserve Code and field pointers.
 type DomainError struct {
-	Code                 string `json:"code"`
-	Detail               string `json:"message"`
-	Field                string `json:"-"`
-	CurrentModelRevision *int64 `json:"currentModelRevision,omitempty"`
-	CurrentViewRevision  *int64 `json:"currentViewRevision,omitempty"`
+	Code                    string `json:"code"`
+	Detail                  string `json:"message"`
+	Field                   string `json:"-"`
+	CurrentModelRevision    *int64 `json:"currentModelRevision,omitempty"`
+	CurrentViewRevision     *int64 `json:"currentViewRevision,omitempty"`
+	CurrentProposalRevision *int64 `json:"currentProposalRevision,omitempty"`
 }
 
 func (e *DomainError) Error() string { return e.Code + ": " + e.Detail }

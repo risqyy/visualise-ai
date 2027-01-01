@@ -197,7 +197,9 @@ export function formatRelativeInstant(
   now: number,
 ): string {
   const format = relativeFormat(language)
-  const delta = epochMs - now
+  // The shared clock only ticks every `CLOCK_RESOLUTION_MS` and is rounded down,
+  // so something that just happened would otherwise read as being in the future.
+  const delta = epochMs > now && epochMs - now < CLOCK_RESOLUTION_MS ? 0 : epochMs - now
   const distance = Math.abs(delta)
 
   if (!Number.isFinite(delta) || distance < JUST_NOW_MS) return format.format(0, 'second')

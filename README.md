@@ -4,9 +4,11 @@ An observation cockpit for agent work on a software project. It shows the
 complete application architecture, running agents and subagents, their
 reported work steps, component-specific AI feedback, and unified diffs.
 
-The cockpit **observes**; it never controls the agent. Users cannot send prompts
-from the application, and the system never judges whether the agent's work
-is correct.
+Agents can also **propose** changes, including full class diagrams, without
+touching the applied architecture. Users comment on any point of a proposal and
+send a decision back; the agent reads it through MCP and revises. Each project has
+its own proposals. Beyond that feedback the cockpit **observes**: it never starts,
+stops or controls an agent, and it never judges whether the work is correct.
 
 > **Trust boundary:** v0 is intended for a local machine or a private
 > network. It has no authentication, authorization, or multi-tenancy.
@@ -22,6 +24,7 @@ is correct.
 | [`docs/operations.md`](docs/operations.md) | Prerequisites, Compose startup, all environment variables, health checks, persistence, simulator, end-to-end tests |
 | [`docs/mcp-domain-tools.md`](docs/mcp-domain-tools.md) | Verified SDK client: read, mutate atomically, save a view, inspect a native PNG |
 | [`docs/epic-75-acceptance.md`](docs/epic-75-acceptance.md) | Local acceptance results, measurement conditions, and remaining limits |
+| [`docs/architecture-review.md`](docs/architecture-review.md) | Assessment of the architecture with prioritised findings |
 | [`docs/agent-integration.md`](docs/agent-integration.md) | The event contract in practice: lifecycle, idempotency, error codes, SSE reconnect, and a minimal valid sequence |
 | [`docs/security-and-boundaries.md`](docs/security-and-boundaries.md) | Trust boundary, attack surface, v0 exclusions, and the `RepositoryProvider` boundary |
 | [`api/README.md`](api/README.md) | The contract itself: schemas, examples, and rejection fixtures |
@@ -59,7 +62,7 @@ For details, see
 
 ## MCP: read, update, and inspect the model as an image
 
-The current source build exposes **14 tools** at `http://localhost:8080/mcp`.
+The current source build exposes **20 tools** at `http://localhost:8080/mcp`.
 An MCP client with Streamable HTTP and image support can explicitly open a
 context, read and atomically update the shared project model, save views, and
 retrieve a native PNG at exact model/view revisions. No user browser needs to

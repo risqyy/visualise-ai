@@ -30,6 +30,7 @@ export type {
   ErrorsKey,
   InspectorKey,
   ProjectsKey,
+  ProposalsKey,
   WorkspaceKey,
 } from './keys'
 export { DEFAULT_NAMESPACE, NAMESPACES } from './resources'

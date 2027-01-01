@@ -97,6 +97,7 @@ export const projectsResponse: ProjectListResponse = {
       lastEventAt: '2026-08-04T09:12:00Z',
       lastPosition: 42,
       currentRunId: RUN_ID,
+      awaitingReviewCount: 0,
     },
   ],
 }
@@ -109,6 +110,7 @@ export const projectResponse: ProjectResponse = {
     lastEventAt: '2026-08-04T09:12:00Z',
     lastPosition: 42,
     currentRunId: RUN_ID,
+    awaitingReviewCount: 0,
     counts: {
       runs: 1,
       openRuns: 1,

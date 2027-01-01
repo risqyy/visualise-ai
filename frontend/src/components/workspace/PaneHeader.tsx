@@ -28,11 +28,11 @@ export function PaneHeader({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 items-baseline gap-2">
         <h2
           id={headingId}
           tabIndex={headingId ? -1 : undefined}
-          className="pane-heading focus-visible:outline-ring truncate focus-visible:outline-2"
+          className="pane-heading focus-visible:outline-ring shrink-0 focus-visible:outline-2"
         >{title}</h2>
         {subtitle !== undefined && (
           <span className="text-muted-foreground truncate text-xs">{subtitle}</span>

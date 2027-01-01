@@ -22,7 +22,7 @@ type viewCommand struct {
 
 // Revision values use exactly the same JSON Schema integer parser as model
 // mutations, including 1.0 and 1e0; raw tokens still remain in command identity.
-func viewRevision(raw json.RawMessage, field string) (int64, error) {
+func parseRevision(raw json.RawMessage, field string) (int64, error) {
 	var parsed ModelMutationPayload
 	wrapped := append([]byte(`{"expectedModelRevision":`), raw...)
 	wrapped = append(wrapped, '}')
@@ -45,14 +45,14 @@ func decodeViewCommand(kind string, raw []byte) (viewCommand, error) {
 		return command, err
 	}
 	var err error
-	command.ExpectedViewRevision, err = viewRevision(wire.ExpectedViewRevision, "expectedViewRevision")
+	command.ExpectedViewRevision, err = parseRevision(wire.ExpectedViewRevision, "expectedViewRevision")
 	if err != nil {
 		return command, err
 	}
 	command.View, command.ViewID = wire.View, wire.ViewID
 	if kind == TypeViewSaved {
 		command.ViewID = wire.View.ViewID
-		command.ExpectedModelRevision, err = viewRevision(wire.ExpectedModelRevision, "expectedModelRevision")
+		command.ExpectedModelRevision, err = parseRevision(wire.ExpectedModelRevision, "expectedModelRevision")
 	}
 	return command, err
 }
