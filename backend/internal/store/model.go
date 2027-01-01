@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"math/big"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -271,6 +272,46 @@ func applyModelMutation(tx *gorm.DB, ev *Event, payload []byte) error {
 	}
 	return nil
 }
+
+// identityBatch keeps one statement below PostgreSQL's 65535 parameters.
+const identityBatch = 1000
+
+// reserveIdentities records every ID this write introduces and refuses one that
+// was used before. Elements already in the model were reserved when they arrived.
+func reserveIdentities(tx *gorm.DB, ev *Event, before, after modelGraph) error {
+	added := map[string][]string{}
+	for id := range after.components {
+		if !before.has("component", id) {
+			added["component"] = append(added["component"], id)
+		}
+	}
+	for id := range after.relationships {
+		if !before.has("relationship", id) {
+			added["relationship"] = append(added["relationship"], id)
+		}
+	}
+	for _, kind := range []string{"component", "relationship"} {
+		sort.Strings(added[kind])
+		for ids := range slices.Chunk(added[kind], identityBatch) {
+			var retired []string
+			if err := tx.Model(&ModelIdentity{}).Where("project_id = ? AND kind = ? AND id IN ?", ev.ProjectID, kind, ids).Pluck("id", &retired).Error; err != nil {
+				return err
+			}
+			if len(retired) > 0 {
+				return domainError("element_exists", "/payload", "%s %q is retired and cannot be reused", kind, slices.Min(retired))
+			}
+			rows := make([]ModelIdentity, 0, len(ids))
+			for _, id := range ids {
+				rows = append(rows, ModelIdentity{ProjectID: ev.ProjectID, Kind: kind, ID: id, FirstPosition: ev.Position})
+			}
+			if err := tx.Create(&rows).Error; err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 func finishModelWrite(tx *gorm.DB, ev *Event, before modelGraph) error {
 	after, err := loadGraph(tx, ev.ProjectID)
 	if err != nil {
@@ -280,32 +321,8 @@ func finishModelWrite(tx *gorm.DB, ev *Event, before modelGraph) error {
 	if len(diagnostics) > 0 {
 		return domainError("reference_invalid", "/payload", "%s", diagnostics[0].Message)
 	}
-	for _, kind := range []string{"component", "relationship"} {
-		ids := []string{}
-		if kind == "component" {
-			for id := range after.components {
-				ids = append(ids, id)
-			}
-		} else {
-			for id := range after.relationships {
-				ids = append(ids, id)
-			}
-		}
-		sort.Strings(ids)
-		for _, id := range ids {
-			var n int64
-			if !before.has(kind, id) {
-				if err = tx.Model(&ModelIdentity{}).Where("project_id = ? AND kind = ? AND id = ?", ev.ProjectID, kind, id).Count(&n).Error; err != nil {
-					return err
-				}
-				if n > 0 {
-					return domainError("element_exists", "/payload", "%s %q is retired and cannot be reused", kind, id)
-				}
-			}
-			if err = tx.Clauses(clause.OnConflict{DoNothing: true}).Create(&ModelIdentity{ProjectID: ev.ProjectID, Kind: kind, ID: id, FirstPosition: ev.Position}).Error; err != nil {
-				return err
-			}
-		}
+	if err := reserveIdentities(tx, ev, before, after); err != nil {
+		return err
 	}
 	if ev.Type == TypeModelMutationApplied {
 		var p ModelMutationPayload

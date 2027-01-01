@@ -96,9 +96,10 @@ func (s *Service) read(ctx context.Context, name string, args map[string]any) (a
 		return map[string]any{"contractVersion": "2.0.0", "tools": s.Names(), "viewKinds": []string{"architecture"}, "limits": map[string]int{"maxOperations": 100, "maxPageSize": 200, "maxRequestBytes": 1048576, "maxStructuredResponseBytes": 1048576, "maxImageBytes": 4194304}}, nil
 	case "visualise_projects_list":
 		ids := []string{}
-		if err := s.db.WithContext(ctx).Model(&store.Project{}).Order("project_id").Pluck("project_id", &ids).Error; err != nil {
+		if err := s.db.WithContext(ctx).Model(&store.Project{}).Pluck("project_id", &ids).Error; err != nil {
 			return nil, err
 		}
+		sort.Strings(ids) // page searches in Go's byte order, not the database's
 		raw, _ := json.Marshal(ids)
 		sum := sha256.Sum256(raw)
 		items := make([]keyed, 0, len(ids))
