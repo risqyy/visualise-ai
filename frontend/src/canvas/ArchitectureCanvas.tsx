@@ -42,6 +42,7 @@ import {
   useState,
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createPortal } from 'react-dom'
@@ -2005,6 +2006,13 @@ function ArchitectureCanvasInner({
               event.preventDefault()
               event.stopPropagation()
             }
+            if (event.button === 2 && !useUiStore.getState().canvasLocked) startRightButtonPan(event)
+          }}
+          onContextMenu={(event) => {
+            // Some platforms open the menu on press, others on release, so a
+            // drag cannot be told from a click in time. The pane suppresses it
+            // anyway; components and relationships behave the same.
+            if (!useUiStore.getState().canvasLocked) event.preventDefault()
           }}
         >
           <ReactFlow
@@ -2022,7 +2030,7 @@ function ArchitectureCanvasInner({
             onMove={onMove}
             onMoveEnd={onMoveEnd}
             nodesDraggable={!canvasLocked}
-            panOnDrag={!canvasLocked}
+            panOnDrag={canvasLocked ? false : PAN_BUTTONS}
             panOnScroll={false}
             zoomOnScroll={!canvasLocked}
             zoomOnPinch={!canvasLocked}
@@ -2075,6 +2083,22 @@ function ArchitectureCanvasInner({
       </CanvasNodeActionsContext>
     </div>
   )
+}
+
+/** Left, middle and right button; the first two are React Flow's default. */
+const PAN_BUTTONS = [0, 1, 2]
+
+/**
+ * React Flow never pans from a component or relationship (`nopan`). Handing the
+ * press to the pane beneath keeps its own gesture, including all move events.
+ */
+function startRightButtonPan(event: ReactMouseEvent<HTMLElement>) {
+  const pane = event.currentTarget.querySelector('.react-flow__pane')
+  if (!(event.target instanceof Element) || event.target.closest('.nopan') === null || pane === null) return
+  // Also keeps the pressed component from taking the focus.
+  event.preventDefault()
+  event.stopPropagation()
+  pane.dispatchEvent(new MouseEvent('mousedown', event.nativeEvent))
 }
 
 /**

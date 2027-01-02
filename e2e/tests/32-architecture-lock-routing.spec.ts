@@ -63,7 +63,7 @@ const positions = (page: Page) => page.locator('.react-flow__node').evaluateAll(
   nodes.map((node) => [node.getAttribute('data-id'), (node as HTMLElement).style.transform]),
 )
 
-async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, button: 'left' | 'middle' = 'left') {
+async function drag(page: Page, from: { x: number; y: number }, to: { x: number; y: number }, button: 'left' | 'middle' | 'right' = 'left') {
   await page.mouse.move(from.x, from.y)
   await page.mouse.down({ button })
   // Establish native drag before the larger movement; XYFlow starts its drag
@@ -225,6 +225,8 @@ test('32 · the visual lock freezes navigation while selection and live reportin
       const panePoint = { x: paneBox.x + paneBox.width / 2, y: paneBox.y + paneBox.height / 2 }
       await drag(page, current, { x: current.x + 55, y: current.y + 40 }, 'middle')
       expect(await settled(page), 'locked middle-button drag over a node preserves camera').toBe(camera)
+      await drag(page, current, { x: current.x + 55, y: current.y + 40 }, 'right')
+      expect(await settled(page), 'locked right-button drag over a node preserves camera').toBe(camera)
       await page.mouse.move(panePoint.x, panePoint.y)
       await page.mouse.wheel(0, -180)
       await page.mouse.dblclick(panePoint.x, panePoint.y)
@@ -266,6 +268,50 @@ test('32 · the visual lock freezes navigation while selection and live reportin
       expect(await settled(page), 'unlock restores camera navigation').not.toBe(camera)
       await model.mutate([{ op: 'component.update', componentId: 'route-source', set: { name: 'Orders API' } }])
     }
+  } finally { await model.mcp.close() }
+})
+
+test('32 · holding the right button pans from the background, a component and a relationship', async ({ page }) => {
+  const model = await fixture()
+  try {
+    await page.goto(model.url)
+    await expect(page.getByTestId('architecture-canvas')).toHaveAttribute('data-node-count', '6')
+    await showWholeModel(page)
+    await settled(page)
+    await page.evaluate(() => {
+      const menus: boolean[] = []
+      Object.assign(window, { menus })
+      window.addEventListener('contextmenu', (event) => menus.push(event.defaultPrevented))
+    })
+    const url = page.url()
+    const layout = await positions(page)
+    for (const start of ['.react-flow__pane', '.react-flow__node', '.react-flow__edge']) {
+      // A point where the browser really hits the wanted layer, away from the rim.
+      const from = await page.evaluate((selector) => {
+        const box = document.querySelector('.react-flow__pane')!.getBoundingClientRect()
+        for (let y = box.top + 80; y < box.bottom - 80; y += 3) {
+          for (let x = box.left + 80; x < box.right - 80; x += 3) {
+            const hit = document.elementFromPoint(x, y)
+            if (selector === '.react-flow__pane' ? hit?.matches(selector) : hit?.closest(selector)) return { x, y }
+          }
+        }
+        throw new Error(`No visible point on ${selector}`)
+      }, start)
+      const offset = () => page.locator('.react-flow__viewport').evaluate((element) => {
+        const matrix = new DOMMatrixReadOnly(getComputedStyle(element).transform)
+        return { x: matrix.e, y: matrix.f }
+      })
+      const before = await offset()
+      await drag(page, from, { x: from.x + 60, y: from.y + 40 }, 'right')
+      const after = await offset()
+      expect(Math.abs(after.x - before.x - 60), `${start}: horizontal`).toBeLessThanOrEqual(2)
+      expect(Math.abs(after.y - before.y - 40), `${start}: vertical`).toBeLessThanOrEqual(2)
+    }
+    expect(await positions(page), 'no component moves').toEqual(layout)
+    expect(page.url(), 'nothing is selected').toBe(url)
+    const menus = await page.evaluate(() => (window as unknown as { menus: boolean[] }).menus)
+    expect(menus.length).toBeGreaterThan(0)
+    expect(menus.every(Boolean), 'the browser menu stays closed').toBe(true)
   } finally { await model.mcp.close() }
 })
 

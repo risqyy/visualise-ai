@@ -185,6 +185,33 @@ describe('architecture canvas — rendering', () => {
     expect(useUiStore.getState().nodePositions).toEqual(positions)
   }, CANVAS_TIMEOUT)
 
+  it('hands a right-button press on a component to the pane unless the view is locked', async () => {
+    const user = userEvent.setup()
+    renderCanvas()
+    await waitForCanvas()
+    await waitForCameraSettled()
+    const node = screen.getByTestId('canvas-node-platform.core.orders')
+    const pane = document.querySelector<HTMLElement>('.react-flow__pane')!
+    // Components sit inside the pane, so their own presses bubble through it.
+    const targets: (EventTarget | null)[] = []
+    pane.addEventListener('mousedown', (event) => {
+      targets.push(event.target)
+      // jsdom events have no `view`, which d3 needs; e2e 32 covers the movement.
+      event.stopPropagation()
+    })
+    const press = { button: 2, buttons: 2 }
+
+    fireEvent.mouseDown(node, press)
+    expect(targets).toEqual([pane])
+    expect(fireEvent.contextMenu(node), 'no browser menu').toBe(false)
+
+    await user.click(screen.getByTestId('canvas-toggle-lock'))
+    targets.length = 0
+    fireEvent.mouseDown(node, press)
+    expect(targets).not.toContain(pane)
+    expect(fireEvent.contextMenu(node)).toBe(true)
+  }, CANVAS_TIMEOUT)
+
   it('still places the first model when the view was locked before loading', async () => {
     useUiStore.getState().setCanvasLocked(true)
     renderCanvas()
