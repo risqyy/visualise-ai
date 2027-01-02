@@ -152,6 +152,7 @@ export function ProposalOverview({
                     <span className="text-muted-foreground">
                       {t('revision', { revision: review.proposalRevision })} ·{' '}
                       <ReportedTime value={review.createdAt} display="relative" />
+                      {review.agentId && <> · {t('overview.recordedFromChat', { agent: review.agentId })}</>}
                     </span>
                   </p>
                   {review.note && <p className="mt-1 whitespace-pre-wrap">{review.note}</p>}

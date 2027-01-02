@@ -65,3 +65,24 @@ func (s *Service) replyToFeedback(ctx context.Context, args map[string]any) (any
 	}
 	return result, nil
 }
+
+// decide records a decision the user gave in chat instead of in the cockpit.
+func (s *Service) decide(ctx context.Context, args map[string]any) (any, error) {
+	text := func(key string) string { value, _ := args[key].(string); return value }
+	note := text("note")
+	feedback, err := store.New(s.db).CreateProposalReview(ctx, text("projectId"), store.ReviewRequest{
+		ProposalID: text("proposalId"), ProposalRevision: integer(args["proposalRevision"]), ReviewID: text("reviewId"),
+		Decision: text("decision"), Note: &note, RunID: text("runId"), AgentID: text("agentId"),
+	})
+	if err != nil {
+		return nil, err
+	}
+	result := counters(feedback.ProjectID, feedback.ModelRevision, feedback.ProjectPosition)
+	result["proposalId"], result["feedbackRevision"], result["reviewStatus"] = feedback.ProposalID, feedback.FeedbackRevision, feedback.ReviewStatus
+	for _, review := range feedback.Reviews {
+		if strings.EqualFold(review.ReviewID, text("reviewId")) {
+			result["review"] = review
+		}
+	}
+	return result, nil
+}

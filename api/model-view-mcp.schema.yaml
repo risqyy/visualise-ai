@@ -701,9 +701,11 @@ $defs:
         enum: [open, addressed, resolved]
       messages: { type: array, minItems: 1, maxItems: 100, items: { $ref: '#/$defs/FeedbackMessage' } }
   ProposalReview:
-    description: One decision the user sent back, numbered from one per proposal.
+    description: >-
+      One decision of the user, numbered from one per proposal. runId and agentId name the agent that
+      recorded a decision given in chat; both are null when the user decided in the cockpit.
     type: object
-    required: [reviewId, number, proposalRevision, decision, note, createdAt]
+    required: [reviewId, number, proposalRevision, decision, note, runId, agentId, createdAt]
     additionalProperties: false
     properties:
       reviewId: { $ref: '#/$defs/Uuid' }
@@ -711,6 +713,8 @@ $defs:
       proposalRevision: { $ref: '#/$defs/Revision' }
       decision: { enum: [changes_requested, accepted, rejected] }
       note: { oneOf: [{ $ref: '#/$defs/NoteText' }, { type: 'null' }] }
+      runId: { oneOf: [{ $ref: '#/$defs/RunId' }, { type: 'null' }] }
+      agentId: { oneOf: [{ $ref: '#/$defs/AgentId' }, { type: 'null' }] }
       createdAt: { $ref: '#/$defs/Timestamp' }
   ProposalFeedback:
     description: Everything the user and agents said about one proposal.
@@ -819,6 +823,33 @@ $defs:
       proposalId: { $ref: '#/$defs/Identifier' }
       feedbackRevision: { $ref: '#/$defs/Revision' }
       thread: { $ref: '#/$defs/FeedbackThread' }
+  ProposalDecideInput:
+    allOf: [{ $ref: '#/$defs/ReadIdentity' }]
+    type: object
+    required: [proposalId, proposalRevision, reviewId, runId, agentId, decision, note]
+    unevaluatedProperties: false
+    properties:
+      proposalId: { $ref: '#/$defs/Identifier' }
+      proposalRevision:
+        description: The current revision, which must be the one the user decided on.
+        allOf: [{ $ref: '#/$defs/Revision' }]
+      reviewId: { $ref: '#/$defs/Uuid' }
+      runId: { $ref: '#/$defs/RunId' }
+      agentId: { $ref: '#/$defs/AgentId' }
+      decision: { $ref: '#/$defs/ProposalReview/properties/decision' }
+      note:
+        description: What the user said in chat, in their own words.
+        allOf: [{ $ref: '#/$defs/NoteText' }]
+  ProposalDecideResult:
+    allOf: [{ $ref: '#/$defs/Counters' }]
+    type: object
+    required: [proposalId, feedbackRevision, reviewStatus, review]
+    unevaluatedProperties: false
+    properties:
+      proposalId: { $ref: '#/$defs/Identifier' }
+      feedbackRevision: { $ref: '#/$defs/Revision' }
+      reviewStatus: { $ref: '#/$defs/ReviewStatus' }
+      review: { $ref: '#/$defs/ProposalReview' }
   Viewport:
     type: object
     required: [width, height, pixelRatio]
@@ -879,7 +910,7 @@ $defs:
       contractVersion: { $ref: '#/$defs/Version' }
       tools:
         type: array
-        maxItems: 20
+        maxItems: 30
         uniqueItems: true
         items: { type: string, pattern: '^visualise_[a-z_]+$', maxLength: 64 }
       viewKinds: { type: array, maxItems: 1, uniqueItems: true, items: { const: architecture } }

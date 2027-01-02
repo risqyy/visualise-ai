@@ -101,6 +101,7 @@
     "element": "Element",
     "noOperations": "This proposal changes no components or relationships.",
     "operations": "Proposed architecture changes",
+    "recordedFromChat": "Decided in chat, recorded by {{agent}}",
     "reportedAt": "Reported",
     "reviews": "Previous decisions",
     "revision": "Revision",

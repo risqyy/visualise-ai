@@ -95,6 +95,9 @@ should treat them as requests about that proposal, not as general authority.
 The write routes accept only `application/json`, which a foreign website cannot
 send with a plain form.
 
+An agent can record a decision the user gave in chat. The cockpit names that
+agent, but the system cannot check that the user really decided this way.
+
 ## What v0 explicitly does not support
 
 These are defined boundaries, not pending tasks. If a user expects one of

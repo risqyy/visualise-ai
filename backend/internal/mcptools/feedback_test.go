@@ -183,8 +183,67 @@ func TestSDKFeedbackRoundTrip(t *testing.T) {
 		t.Fatal(all)
 	}
 
+	if accepted.Reviews[1].AgentID != nil {
+		t.Fatal("a cockpit decision names no agent", accepted.Reviews[1])
+	}
+
 	// Another project never sees any of it.
 	other := f.readArgs()
 	other["projectId"], other["proposalId"] = "mcp-"+uuid.NewString(), "order-storage"
 	f.call("visualise_proposal_feedback_read", other, "project_not_found")
+}
+
+// The user answers in chat: the agent records the decision, which ends the
+// review exactly like one made in the cockpit but names who recorded it.
+func TestSDKAgentRecordsDecisionFromChat(t *testing.T) {
+	f := setup(t)
+	f.open("root-agent")
+	f.call("visualise_model_mutate", f.mutate(0, component("node-aa")), "")
+	f.propose([]any{storeDiagram("find")}, 0, "")
+	positionBefore := f.call("visualise_proposals_list", f.readArgs(), "")["projectPosition"]
+	decide := func(changes map[string]any, code string) map[string]any {
+		args := f.readArgs()
+		for key, value := range map[string]any{"proposalId": "order-storage", "proposalRevision": 1, "reviewId": uuid.NewString(), "runId": "run-one", "agentId": "root-agent", "decision": "accepted", "note": "Yes, build it"} {
+			args[key] = value
+		}
+		for key, value := range changes {
+			args[key] = value
+		}
+		return f.call("visualise_proposal_decide", args, code)
+	}
+
+	decide(map[string]any{"agentId": "nobody"}, "unknown_agent")
+	decide(map[string]any{"proposalId": "nope"}, "proposal_not_found")
+	decide(map[string]any{"proposalRevision": 2}, "revision_conflict")
+	decide(map[string]any{"decision": "pending"}, "invalid_input")
+	decide(map[string]any{"note": ""}, "invalid_input")
+
+	id := uuid.NewString()
+	recorded := decide(map[string]any{"reviewId": id}, "")
+	review := recorded["review"].(map[string]any)
+	if recorded["reviewStatus"] != "accepted" || review["number"] != float64(1) || review["agentId"] != "root-agent" || review["runId"] != "run-one" || review["note"] != "Yes, build it" {
+		t.Fatal(recorded)
+	}
+	if recorded["modelRevision"] != float64(1) || recorded["projectPosition"] != positionBefore {
+		t.Fatal("a decision must not touch the model or the log", recorded)
+	}
+	if again := decide(map[string]any{"reviewId": id}, ""); again["feedbackRevision"] != recorded["feedbackRevision"] {
+		t.Fatal("retry wrote again", again)
+	}
+	decide(map[string]any{"reviewId": id, "decision": "rejected"}, "client_event_id_conflict")
+
+	read := f.readArgs()
+	read["proposalId"], read["afterReview"], read["waitSeconds"] = "order-storage", 0, 20
+	if got := f.call("visualise_proposal_feedback_read", read, ""); got["latestReview"].(map[string]any)["reviewId"] != id {
+		t.Fatal(got)
+	}
+	projects, err := readapi.New(f.db).Projects(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, project := range projects.Projects {
+		if project.ProjectID == f.project && project.AwaitingReviewCount != 0 {
+			t.Fatal(project)
+		}
+	}
 }

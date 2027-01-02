@@ -73,6 +73,11 @@ A proposal shows a change without applying it. `modelRevision` stays the same.
    when the user decides. Repeat it until then and do not end your turn: the
    server cannot wake an agent that stopped. Once a decision arrives, continue
    immediately without asking for another confirmation.
+   If the user **answers in chat** instead, record the decision with
+   `visualise_proposal_decide`: the current `proposalRevision`, a new `reviewId`, the
+   `decision` and the user's words as `note`. Otherwise the proposal keeps waiting
+   in the cockpit. Record only what the user decided explicitly; never decide
+   yourself. Then continue below as with any other decision.
 4. Answer each open thread with `visualise_proposal_feedback_reply`. Set
    `addressed: true` when it is the user's turn, `false` for an interim answer
    while you are still working on it. Only the user resolves a thread.

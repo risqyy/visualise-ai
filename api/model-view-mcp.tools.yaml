@@ -68,6 +68,9 @@ tools:
   - name: visualise_proposal_feedback_reply
     inputSchema: '#/$defs/FeedbackReplyInput'
     outputSchema: '#/$defs/FeedbackReplyResult'
+  - name: visualise_proposal_decide
+    inputSchema: '#/$defs/ProposalDecideInput'
+    outputSchema: '#/$defs/ProposalDecideResult'
   - name: visualise_view_render
     inputSchema: '#/$defs/ViewRenderInput'
     outputSchema: '#/$defs/ViewRenderResult'

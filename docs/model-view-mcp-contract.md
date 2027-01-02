@@ -214,6 +214,7 @@ capability result, not the domain run lifecycle. MCP `tools/list` schemas and
 | `visualise_proposal_remove` | Write identity + expected proposal revision + proposal ID → receipt | `revision_conflict`, `proposal_not_found` |
 | `visualise_proposal_feedback_read` | project, proposal ID, optional wait → threads and latest review | `proposal_not_found` |
 | `visualise_proposal_feedback_reply` | project, run, agent, thread ID, message ID, text → thread | `proposal_not_found`, `thread_not_found` |
+| `visualise_proposal_decide` | project, run, agent, proposal ID and current revision, review ID, decision, the user's words → review; for decisions given in chat | `proposal_not_found`, `revision_conflict`, `unknown_agent` |
 | `visualise_view_render` | project, view ID, exact model/view revisions, viewport/detail level → image + exact revision metadata | `revision_conflict`, `view_not_found`, `render_failed`, `render_timeout`, `cancelled`, `response_too_large` |
 
 Tool domain errors use `isError: true` and structured `Error` data; the textual
