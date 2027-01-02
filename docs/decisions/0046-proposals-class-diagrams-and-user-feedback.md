@@ -39,7 +39,9 @@ component, a relationship, a diagram, a class, a member or a class relation. A
 review closes the round with a decision. The agent reads both through
 `visualise_proposal_feedback_read`, optionally waiting up to 30 seconds, and
 answers with `visualise_proposal_feedback_reply`. Only the user resolves a
-thread. A new proposal revision asks for a new decision; threads remain and
+thread. The tool descriptions tell the agent to keep waiting until the user
+decides and then to continue without another confirmation. The server cannot wake
+an agent that has ended its turn. A new proposal revision asks for a new decision; threads remain and
 report when their point is gone.
 
 **Feedback is stored beside the event log.** The log is the record of what
