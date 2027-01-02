@@ -26,6 +26,7 @@
           "visualise_proposal_remove",
           "visualise_proposal_feedback_read",
           "visualise_proposal_feedback_reply",
+          "visualise_proposal_decide",
           "visualise_view_render"
         ],
         "viewKinds": [
@@ -821,6 +822,8 @@
           "proposalRevision": 1,
           "decision": "changes_requested",
           "note": "Please justify the nullable lookup.",
+          "runId": null,
+          "agentId": null,
           "createdAt": "2026-09-14T10:06:00Z"
         },
         "items": [
@@ -898,6 +901,38 @@
               "createdAt": "2026-09-14T10:10:00Z"
             }
           ]
+        }
+      }
+    },
+    {
+      "tool": "visualise_proposal_decide",
+      "input": {
+        "contractVersion": "2.0.0",
+        "projectId": "shop-platform",
+        "proposalId": "split-orders-storage",
+        "proposalRevision": 2,
+        "reviewId": "00000000-0000-4000-8000-0000000000c2",
+        "runId": "run-001",
+        "agentId": "agent-root",
+        "decision": "accepted",
+        "note": "Looks good, go ahead."
+      },
+      "result": {
+        "projectId": "shop-platform",
+        "modelRevision": 3,
+        "projectPosition": 13,
+        "proposalId": "split-orders-storage",
+        "feedbackRevision": 4,
+        "reviewStatus": "accepted",
+        "review": {
+          "reviewId": "00000000-0000-4000-8000-0000000000c2",
+          "number": 2,
+          "proposalRevision": 2,
+          "decision": "accepted",
+          "note": "Looks good, go ahead.",
+          "runId": "run-001",
+          "agentId": "agent-root",
+          "createdAt": "2026-09-14T10:20:00Z"
         }
       }
     },

@@ -82,6 +82,13 @@ test('33 · a proposal is discussed point by point with the agent while the mode
     await page.getByRole('button', { name: 'Akzeptieren' }).click()
     await expect(page.getByTestId('proposal-item').getByTestId('review-status')).toHaveAttribute('data-status', 'accepted')
 
+    // The user changes their mind in chat: the agent records it and the page follows without a reload.
+    await mcp.call('visualise_proposal_decide', { ...read, runId: run, agentId: root, proposalId: PROPOSAL, proposalRevision: 2, reviewId: randomUUID(), decision: 'rejected', note: 'Doch nicht, lass es.' })
+    await expect(page.getByTestId('proposal-item').getByTestId('review-status')).toHaveAttribute('data-status', 'rejected')
+    await page.getByRole('button', { name: 'Übersicht', exact: true }).click()
+    await expect(page.getByText(`Im Chat entschieden, eingetragen von ${root}`)).toBeVisible()
+    await expect(page.getByText('Doch nicht, lass es.')).toBeVisible()
+
     await page.getByRole('button', { name: 'Architektur', exact: true }).click()
     // The count covers the applied model only; the proposed component is drawn over it.
     await expect(page.getByTestId('architecture-canvas')).toHaveAttribute('data-node-count', '2')

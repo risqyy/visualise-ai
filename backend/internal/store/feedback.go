@@ -138,14 +138,17 @@ type ProposalMessage struct {
 func (ProposalMessage) TableName() string { return "proposal_messages" }
 
 type ProposalReview struct {
-	ProjectID        string    `gorm:"primaryKey;type:text" json:"-"`
-	ReviewID         string    `gorm:"primaryKey;type:uuid" json:"reviewId"`
-	ProposalID       string    `gorm:"type:text;not null;index:idx_proposal_reviews_proposal" json:"-"`
-	Number           int64     `gorm:"not null" json:"number"`
-	ProposalRevision int64     `gorm:"not null" json:"proposalRevision"`
-	Decision         string    `gorm:"type:text;not null" json:"decision"`
-	Note             *string   `gorm:"type:text" json:"note"`
-	CreatedAt        time.Time `gorm:"not null" json:"createdAt"`
+	ProjectID        string  `gorm:"primaryKey;type:text" json:"-"`
+	ReviewID         string  `gorm:"primaryKey;type:uuid" json:"reviewId"`
+	ProposalID       string  `gorm:"type:text;not null;index:idx_proposal_reviews_proposal" json:"-"`
+	Number           int64   `gorm:"not null" json:"number"`
+	ProposalRevision int64   `gorm:"not null" json:"proposalRevision"`
+	Decision         string  `gorm:"type:text;not null" json:"decision"`
+	Note             *string `gorm:"type:text" json:"note"`
+	// The agent that recorded a decision given in chat; nil for the cockpit.
+	RunID     *string   `gorm:"type:text" json:"runId"`
+	AgentID   *string   `gorm:"type:text" json:"agentId"`
+	CreatedAt time.Time `gorm:"not null" json:"createdAt"`
 }
 
 func (ProposalReview) TableName() string { return "proposal_reviews" }
@@ -209,12 +212,17 @@ type ThreadStatusRequest struct {
 	Status     string `json:"status"`
 }
 
+// ReviewRequest carries a decision made in the cockpit, or one an agent relays
+// from chat when AgentID is set.
 type ReviewRequest struct {
 	ProposalID       string  `json:"proposalId"`
 	ProposalRevision int64   `json:"proposalRevision"`
 	ReviewID         string  `json:"reviewId"`
 	Decision         string  `json:"decision"`
 	Note             *string `json:"note"`
+
+	RunID   string `json:"-"`
+	AgentID string `json:"-"`
 }
 
 func validBody(pointer, body string) error {
@@ -334,12 +342,8 @@ func (s *Store) AddFeedbackMessage(ctx context.Context, projectID string, reques
 	return s.changeFeedback(ctx, projectID, request.ProposalID, func(tx *gorm.DB, proposal *ArchitectureProposal) (bool, error) {
 		message := FeedbackMessage{MessageID: request.MessageID, Author: AuthorUser, Body: request.Body}
 		if request.AgentID != "" {
-			var known int64
-			if err := tx.Model(&Agent{}).Where("project_id = ? AND run_id = ? AND agent_id = ?", projectID, request.RunID, request.AgentID).Count(&known).Error; err != nil {
+			if err := requireAgent(tx, projectID, request.RunID, request.AgentID); err != nil {
 				return false, err
-			}
-			if known == 0 {
-				return false, domainError("unknown_agent", "/agentId", "agent %q never reported in run %q", request.AgentID, request.RunID)
 			}
 			message.Author, message.RunID, message.AgentID = AuthorAgent, &request.RunID, &request.AgentID
 		}
@@ -390,11 +394,18 @@ func (s *Store) CreateProposalReview(ctx context.Context, projectID string, requ
 		}
 	}
 	return s.changeFeedback(ctx, projectID, request.ProposalID, func(tx *gorm.DB, proposal *ArchitectureProposal) (bool, error) {
+		review := ProposalReview{ProjectID: projectID, ReviewID: request.ReviewID, ProposalID: request.ProposalID, ProposalRevision: request.ProposalRevision, Decision: request.Decision, Note: request.Note}
+		if request.AgentID != "" {
+			if err := requireAgent(tx, projectID, request.RunID, request.AgentID); err != nil {
+				return false, err
+			}
+			review.RunID, review.AgentID = &request.RunID, &request.AgentID
+		}
 		var existing ProposalReview
 		err := tx.Where("project_id = ? AND review_id = ?", projectID, request.ReviewID).Take(&existing).Error
 		if err == nil {
-			same := ReviewRequest{existing.ProposalID, existing.ProposalRevision, existing.ReviewID, existing.Decision, existing.Note}
-			if !reflect.DeepEqual(same, request) {
+			review.Number, review.CreatedAt = existing.Number, existing.CreatedAt
+			if !reflect.DeepEqual(existing, review) {
 				return false, domainError(feedbackConflictError, "/reviewId", "review %s exists with different content", request.ReviewID)
 			}
 			return false, nil
@@ -407,7 +418,8 @@ func (s *Store) CreateProposalReview(ctx context.Context, projectID string, requ
 		}
 		proposal.ReviewNumber++
 		proposal.ReviewStatus = request.Decision
-		return true, tx.Create(&ProposalReview{ProjectID: projectID, ReviewID: request.ReviewID, ProposalID: request.ProposalID, Number: proposal.ReviewNumber, ProposalRevision: request.ProposalRevision, Decision: request.Decision, Note: request.Note, CreatedAt: s.now()}).Error
+		review.Number, review.CreatedAt = proposal.ReviewNumber, s.now()
+		return true, tx.Create(&review).Error
 	})
 }
 
@@ -431,6 +443,17 @@ func (s *Store) addMessage(tx *gorm.DB, projectID, threadID string, sequence int
 		return false, domainError("invalid_input", "/threadId", "a thread holds at most %d messages", maxMessagesPerThread)
 	}
 	return true, tx.Create(&ProposalMessage{ProjectID: projectID, MessageID: message.MessageID, ThreadID: threadID, Author: message.Author, RunID: message.RunID, AgentID: message.AgentID, Body: message.Body, Sequence: sequence, CreatedAt: s.now()}).Error
+}
+
+func requireAgent(tx *gorm.DB, projectID, runID, agentID string) error {
+	var known int64
+	if err := tx.Model(&Agent{}).Where("project_id = ? AND run_id = ? AND agent_id = ?", projectID, runID, agentID).Count(&known).Error; err != nil {
+		return err
+	}
+	if known == 0 {
+		return domainError("unknown_agent", "/agentId", "agent %q never reported in run %q", agentID, runID)
+	}
+	return nil
 }
 
 func findThread(tx *gorm.DB, projectID, proposalID, threadID string) (ProposalThread, error) {

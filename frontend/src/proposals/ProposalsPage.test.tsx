@@ -35,7 +35,7 @@ function server({
   const writes: Write[] = []
   let current = feedback
   const reads = createFakeFetch({
-    [`${BASE}/proposals`]: {
+    [`${BASE}/proposals`]: () => Response.json({
       projectId: PROJECT_ID,
       modelRevision: 3,
       projectPosition: 42,
@@ -43,6 +43,7 @@ function server({
       items: [
         {
           ...proposalResponse,
+          reviewStatus: current.reviewStatus,
           proposalId: PROPOSAL_ID,
           title: proposalResponse.proposal.title,
           operationCount: 0,
@@ -50,7 +51,7 @@ function server({
           diagramCount: 1,
         },
       ],
-    },
+    }),
     [`${BASE}/proposal`]: proposal,
     ...(architecture && {
       [`${BASE}/architecture`]: { projectId: PROJECT_ID, modelRevision: 3, projectPosition: 42, activeChanges: [], ...architecture },
@@ -79,7 +80,10 @@ function server({
     if (path === 'reviews') current = { ...current, reviewStatus: 'changes_requested' }
     return Response.json(current)
   }) as typeof fetch
-  return { fetchImpl, writes }
+  const update = (next: ProposalFeedback) => {
+    current = next
+  }
+  return { fetchImpl, writes, update }
 }
 
 /**
@@ -212,4 +216,27 @@ describe('proposals page', () => {
       body: { proposalRevision: 2, decision: 'changes_requested', note: 'Noch einmal' },
     })
   })
+
+  it('closes the review when an agent records a decision from chat', async () => {
+    const api = server()
+    renderApp(`/projects/${PROJECT_ID}/proposals?proposal=${encodeURIComponent(PROPOSAL_ID)}`, api)
+    const item = await screen.findByTestId('proposal-item')
+    expect(within(item).getByTestId('review-status')).toHaveAttribute('data-status', 'pending')
+    await screen.findByRole('button', { name: 'Akzeptieren' })
+
+    api.update(
+      feedbackOf({
+        reviewStatus: 'accepted',
+        reviews: [{
+          reviewId: '00000000-0000-4000-8000-0000000000aa', number: 1, proposalRevision: 2, decision: 'accepted',
+          note: 'Ja, bau das', runId: 'run-one', agentId: 'root-agent', createdAt: '2026-08-04T09:30:00Z',
+        }],
+      }),
+    )
+    expect(await screen.findByText(/Im Chat entschieden, eingetragen von root-agent/, undefined, { timeout: 4500 })).toBeInTheDocument()
+    expect(screen.getByText('Ja, bau das')).toBeInTheDocument()
+    await waitFor(() =>
+      expect(within(screen.getByTestId('proposal-item')).getByTestId('review-status')).toHaveAttribute('data-status', 'accepted'),
+    )
+  }, 10_000)
 })

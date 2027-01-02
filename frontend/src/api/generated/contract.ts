@@ -5,7 +5,7 @@
  * (openapi-typescript). Edit the contract, then regenerate.
  *
  * authority: api/openapi.yaml
- * sha256:    213930b484df26429bdbe925456d2a7bdd64efbca82db882556a410354c72027
+ * sha256:    2ca9fe1cc65d4d8e7bcb0daa4ab7afe917cf864aa0b04e9dd393eca708847966
  *
  * `npm run check:contract` — also run by the Vitest suite — fails when this
  * file no longer matches the authority above.
@@ -2733,7 +2733,7 @@ export interface components {
             status: "open" | "addressed" | "resolved";
             messages: components["schemas"]["MV_FeedbackMessage"][];
         };
-        /** @description One decision the user sent back, numbered from one per proposal. */
+        /** @description One decision of the user, numbered from one per proposal. runId and agentId name the agent that recorded a decision given in chat; both are null when the user decided in the cockpit. */
         MV_ProposalReview: {
             reviewId: components["schemas"]["MV_Uuid"];
             number: components["schemas"]["MV_Revision"];
@@ -2741,6 +2741,8 @@ export interface components {
             /** @enum {unknown} */
             decision: "changes_requested" | "accepted" | "rejected";
             note: components["schemas"]["MV_NoteText"] | null;
+            runId: components["schemas"]["MV_RunId"] | null;
+            agentId: components["schemas"]["MV_AgentId"] | null;
             createdAt: components["schemas"]["MV_Timestamp"];
         };
         /** @description Everything the user and agents said about one proposal. */
@@ -2817,6 +2819,24 @@ export interface components {
             proposalId: components["schemas"]["MV_Identifier"];
             feedbackRevision: components["schemas"]["MV_Revision"];
             thread: components["schemas"]["MV_FeedbackThread"];
+        } & components["schemas"]["MV_Counters"];
+        MV_ProposalDecideInput: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            /** @description The current revision, which must be the one the user decided on. */
+            proposalRevision: components["schemas"]["MV_Revision"];
+            reviewId: components["schemas"]["MV_Uuid"];
+            runId: components["schemas"]["MV_RunId"];
+            agentId: components["schemas"]["MV_AgentId"];
+            /** @enum {unknown} */
+            decision: "changes_requested" | "accepted" | "rejected";
+            /** @description What the user said in chat, in their own words. */
+            note: components["schemas"]["MV_NoteText"];
+        } & components["schemas"]["MV_ReadIdentity"];
+        MV_ProposalDecideResult: {
+            proposalId: components["schemas"]["MV_Identifier"];
+            feedbackRevision: components["schemas"]["MV_Revision"];
+            reviewStatus: components["schemas"]["MV_ReviewStatus"];
+            review: components["schemas"]["MV_ProposalReview"];
         } & components["schemas"]["MV_Counters"];
         MV_Viewport: {
             width: number;

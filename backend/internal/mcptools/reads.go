@@ -81,6 +81,8 @@ func (s *Service) read(ctx context.Context, name string, args map[string]any) (a
 		return s.feedback(ctx, args)
 	case "visualise_proposal_feedback_reply":
 		return s.replyToFeedback(ctx, args)
+	case "visualise_proposal_decide":
+		return s.decide(ctx, args)
 	case "visualise_proposals_list":
 		project := args["projectId"].(string)
 		snapshot, err := store.New(s.db).ListProposals(ctx, project)

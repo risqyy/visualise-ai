@@ -24,7 +24,7 @@ import { ProposalOverview } from './ProposalOverview'
 import { ProposalsHeader } from './ProposalsHeader'
 import { openThreadCounts } from './anchors'
 import { affectedExcerpt, proposalArchitecture, proposalCollapsedIds } from './proposalOverlay'
-import { useProposal, useProposalFeedback, useProposals } from './queries'
+import { useProposal, useProposalFeedback, useProposals, useReviewStatusSync } from './queries'
 import { defaultAnchor, sameSection, sectionOfAnchor, type Section } from './sections'
 
 const route = getRouteApi('/projects/$projectId/proposals')
@@ -108,6 +108,8 @@ function ProposalWorkspace({
   const navigate = route.useNavigate()
   const proposal = useProposal(projectId, proposalId)
   const feedback = useProposalFeedback(projectId, proposalId)
+  const listed = list.data?.pages.flatMap((page) => page.items).find((one) => one.proposalId === proposalId)
+  useReviewStatusSync(projectId, listed?.reviewStatus, feedback.data?.reviewStatus)
   const architecture = useArchitecture(projectId)
   const [wholeArchitecture, setWholeArchitecture] = useState(false)
   const [drafts, setDrafts] = useState<Drafts>({})

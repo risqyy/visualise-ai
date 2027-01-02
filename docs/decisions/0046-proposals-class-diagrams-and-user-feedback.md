@@ -44,6 +44,14 @@ decides and then to continue without another confirmation. The server cannot wak
 an agent that has ended its turn. A new proposal revision asks for a new decision; threads remain and
 report when their point is gone.
 
+**An agent can record a decision the user gave in chat** (added 2027-01-02).
+Otherwise the proposal would keep waiting although the user has answered.
+`visualise_proposal_decide` creates an ordinary review that also names the run and
+the agent and quotes the user; the cockpit shows this origin. The server cannot
+verify that the user really said it. We accept that: nothing is applied by a
+decision, and the user sees the record and can decide again. Removing the
+proposal instead would lose the decision and retire its ID.
+
 **Feedback is stored beside the event log.** The log is the record of what
 *agents reported*, and every event names a run and an agent. A user comment has
 neither. Feedback therefore has its own tables and its own `feedbackRevision`.
