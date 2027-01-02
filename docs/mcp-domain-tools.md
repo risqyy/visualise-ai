@@ -70,14 +70,17 @@ A proposal shows a change without applying it. `modelRevision` stays the same.
    in the chain. Set `componentId` on classes so that class changes count too.
 3. Call `visualise_proposal_feedback_read` with `afterReview` set to the last review
    number you have seen (0 at first) and `waitSeconds` up to 30. It returns early
-   when the user decides. Repeat it while you wait.
+   when the user decides. Repeat it until then and do not end your turn: the
+   server cannot wake an agent that stopped. Once a decision arrives, continue
+   immediately without asking for another confirmation.
 4. Answer each open thread with `visualise_proposal_feedback_reply`. Set
    `addressed: true` when it is the user's turn, `false` for an interim answer
    while you are still working on it. Only the user resolves a thread.
 5. On `changes_requested`, put the complete revised proposal with the current
-   `expectedProposalRevision`. This asks the user for a new decision.
+   `expectedProposalRevision`. This asks the user for a new decision, so wait again.
 6. On `accepted`, implement the change, then report it with
    `visualise_model_mutate`. **Nothing is applied for you.**
+7. On `rejected`, do not carry the proposal out. Follow the review note, if any.
 
 The user finds proposals at `/projects/<projectId>/proposals`.
 
